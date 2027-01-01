@@ -3,9 +3,24 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, KeyRound, ShieldAlert } from "lucide-react";
 import { getAdminSession, getConfiguredAdminEmail } from "@/lib/auth";
-import { isSupabaseConfigured } from "@/lib/env";
+import { getSupabaseEnvStatus, type SupabaseEnvStatus } from "@/lib/env";
 import { BrandWordmark } from "@/components/BrandWordmark";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+
+function formatEnvReason(
+  reason: SupabaseEnvStatus["urlReason"] | SupabaseEnvStatus["keyReason"]
+): string {
+  switch (reason) {
+    case "ok":
+      return "✓";
+    case "missing":
+      return "(missing)";
+    case "placeholder":
+      return "(placeholder value)";
+    case "invalid-protocol":
+      return "(must start with https://)";
+  }
+}
 
 export const metadata: Metadata = {
   title: "Owner Login",
@@ -27,11 +42,9 @@ export default async function AdminLoginPage({
     redirect("/admin");
   }
 
-  const hasUrl = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim());
-  const hasKey = Boolean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim());
-  const supabaseReady = isSupabaseConfigured();
+  const envStatus = getSupabaseEnvStatus();
   const adminEmailReady = Boolean(getConfiguredAdminEmail());
-  const setupIncomplete = !supabaseReady || !adminEmailReady;
+  const setupIncomplete = !envStatus.isConfigured || !adminEmailReady;
 
   const initialError =
     params.error === "unauthorized" || session.status === "forbidden"
@@ -81,10 +94,10 @@ export default async function AdminLoginPage({
                 </p>
                 <ul className="list-disc pl-4 font-mono text-[11px] space-y-0.5">
                   <li>
-                    NEXT_PUBLIC_SUPABASE_URL {hasUrl ? "✓" : "(missing)"}
+                    NEXT_PUBLIC_SUPABASE_URL {formatEnvReason(envStatus.urlReason)}
                   </li>
                   <li>
-                    NEXT_PUBLIC_SUPABASE_ANON_KEY {hasKey ? "✓" : "(missing)"}
+                    NEXT_PUBLIC_SUPABASE_ANON_KEY {formatEnvReason(envStatus.keyReason)}
                   </li>
                   <li>
                     ADMIN_EMAIL {!adminEmailReady ? "(missing)" : "✓"}
