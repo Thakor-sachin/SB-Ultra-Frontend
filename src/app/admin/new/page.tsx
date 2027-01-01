@@ -11,8 +11,14 @@ export const metadata: Metadata = {
   title: "Add Device",
 };
 
-export default async function AdminNewDevicePage() {
-  const user = await requireAdminUser();
+interface AdminNewDevicePageProps {
+  searchParams: Promise<{ ai?: string; fromAi?: string }>;
+}
+
+export default async function AdminNewDevicePage({
+  searchParams,
+}: AdminNewDevicePageProps) {
+  const [user, params] = await Promise.all([requireAdminUser(), searchParams]);
   const dataSourceMode = getDataSourceMode();
 
   return (
@@ -22,7 +28,12 @@ export default async function AdminNewDevicePage() {
         dataSourceMode={dataSourceMode}
         showAddButton={false}
       />
-      <DeviceForm mode="create" storageEnabled={isSupabaseConfigured()} />
+      <DeviceForm
+        mode="create"
+        storageEnabled={isSupabaseConfigured()}
+        autoOpenAi={params.ai === "1"}
+        consumeAiDraft={params.fromAi === "1"}
+      />
     </>
   );
 }

@@ -9,11 +9,17 @@ import {
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Star,
   Trash2,
 } from "lucide-react";
 import { deleteDeviceAction } from "@/app/admin/actions";
 import { formatUsdPrice } from "@/lib/device-utils";
+import {
+  AI_DRAFT_STORAGE_KEY,
+  type AiExtractedDevice,
+} from "@/lib/validation/ai-device";
+import { AiDeviceModal } from "@/components/admin/AiDeviceModal";
 import type { Device, DeviceCategory } from "@/types/device";
 
 interface AdminDashboardClientProps {
@@ -36,7 +42,25 @@ export function AdminDashboardClient({
   const [category, setCategory] = useState<"all" | DeviceCategory>("all");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [aiModalOpen, setAiModalOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  const handleFillNewFormFromAi = (
+    draft: AiExtractedDevice,
+    missingFields: string[]
+  ) => {
+    try {
+      window.sessionStorage.setItem(
+        AI_DRAFT_STORAGE_KEY,
+        JSON.stringify({ draft, missingFields })
+      );
+      router.push("/admin/new?fromAi=1");
+    } catch {
+      setFeedbackError(
+        "Could not pass extracted specs to the form. Please open Add New Device and use AI Mode directly."
+      );
+    }
+  };
 
   const stats = useMemo(() => {
     const smartphones = devices.filter((d) => d.category === "smartphone").length;
@@ -84,13 +108,24 @@ export function AdminDashboardClient({
           </p>
         </div>
 
-        <Link
-          href="/admin/new"
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8]"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Add New Device</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setAiModalOpen(true)}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-[#2563eb] transition-colors hover:border-[#2563eb] hover:bg-blue-100/70"
+          >
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <span>AI Mode</span>
+          </button>
+
+          <Link
+            href="/admin/new"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8]"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add New Device</span>
+          </Link>
+        </div>
       </div>
 
       {/* Metrics */}
@@ -331,6 +366,13 @@ export function AdminDashboardClient({
           </div>
         )}
       </div>
+
+      <AiDeviceModal
+        isOpen={aiModalOpen}
+        onClose={() => setAiModalOpen(false)}
+        onFillForm={handleFillNewFormFromAi}
+        fillButtonLabel="Fill Form"
+      />
     </div>
   );
 }

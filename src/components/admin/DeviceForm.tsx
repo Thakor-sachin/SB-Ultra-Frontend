@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -10,6 +10,7 @@ import {
   ImagePlus,
   Plus,
   Save,
+  Sparkles,
   Trash2,
   Upload,
   X,
@@ -22,9 +23,14 @@ import {
 import { SPEC_CATEGORY_ORDER } from "@/lib/device-utils";
 import { SPEC_CATEGORY_META } from "@/lib/spec-categories";
 import {
+  AI_DRAFT_STORAGE_KEY,
+  type AiExtractedDevice,
+} from "@/lib/validation/ai-device";
+import {
   ALLOWED_IMAGE_MIME_TYPES,
   slugifyDeviceName,
 } from "@/lib/validation/device";
+import { AiDeviceModal } from "@/components/admin/AiDeviceModal";
 import { SpecCategoryIcon } from "@/components/SpecCategoryIcon";
 import type {
   Device,
@@ -39,6 +45,8 @@ interface DeviceFormProps {
   mode: "create" | "edit";
   initialDevice?: Device;
   storageEnabled: boolean;
+  autoOpenAi?: boolean;
+  consumeAiDraft?: boolean;
 }
 
 const DEFAULT_HIGHLIGHTS: Record<SpecCategoryId, string> = {
@@ -87,6 +95,8 @@ export function DeviceForm({
   mode,
   initialDevice,
   storageEnabled,
+  autoOpenAi = false,
+  consumeAiDraft = false,
 }: DeviceFormProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -159,7 +169,174 @@ export function DeviceForm({
     Record<string, string[] | undefined>
   >({});
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [aiModalOpen, setAiModalOpen] = useState(autoOpenAi);
+  const [aiBanner, setAiBanner] = useState<{ missingFields: string[] } | null>(
+    null
+  );
   const [isPending, startTransition] = useTransition();
+
+  const applyAiDraft = useCallback(
+    (draft: AiExtractedDevice, missingFields: string[]) => {
+      const nextBrand = draft.brand ?? (mode === "edit" ? brand : "");
+      const nextName = draft.name ?? (mode === "edit" ? name : "");
+
+      setBrand(nextBrand);
+      setName(nextName);
+      if (draft.category) setCategory(draft.category);
+
+      if (draft.slug) {
+        setSlug(draft.slug);
+        setSlugTouched(true);
+      } else if (nextBrand && nextName && mode === "create") {
+        setSlug(slugifyDeviceName(nextBrand, nextName));
+      } else if (mode === "create") {
+        setSlug("");
+        setSlugTouched(false);
+      }
+
+      if (draft.releaseStatus) setReleaseStatus(draft.releaseStatus);
+      setReleaseDate(
+        draft.releaseDate ?? (mode === "edit" ? releaseDate : "")
+      );
+      setStartingPriceUsd(
+        draft.startingPriceUsd !== null
+          ? String(draft.startingPriceUsd)
+          : mode === "edit"
+          ? startingPriceUsd
+          : ""
+      );
+      setStartingPriceInr(
+        draft.startingPriceInr !== null
+          ? String(draft.startingPriceInr)
+          : mode === "edit"
+          ? startingPriceInr
+          : ""
+      );
+
+      // Never auto-feature or auto-publish from AI Mode.
+      if (mode === "create") setFeatured(false);
+
+      setTagline(draft.tagline ?? (mode === "edit" ? tagline : ""));
+      setOverview(draft.overview ?? (mode === "edit" ? overview : ""));
+      setFinishName(draft.finishName ?? (mode === "edit" ? finishName : ""));
+      setFinishHex(draft.finishHex ?? (mode === "edit" ? finishHex : ""));
+
+      setHeightMm(
+        draft.dimensions.heightMm !== null
+          ? String(draft.dimensions.heightMm)
+          : mode === "edit"
+          ? heightMm
+          : ""
+      );
+      setWidthMm(
+        draft.dimensions.widthMm !== null
+          ? String(draft.dimensions.widthMm)
+          : mode === "edit"
+          ? widthMm
+          : ""
+      );
+      setThicknessMm(
+        draft.dimensions.thicknessMm !== null
+          ? String(draft.dimensions.thicknessMm)
+          : mode === "edit"
+          ? thicknessMm
+          : ""
+      );
+      setWeightG(
+        draft.dimensions.weightG !== null
+          ? String(draft.dimensions.weightG)
+          : mode === "edit"
+          ? weightG
+          : ""
+      );
+
+      setHighlights((prev) =>
+        SPEC_CATEGORY_ORDER.reduce(
+          (acc, id) => {
+            acc[id] = draft.highlights[id] ?? (mode === "edit" ? prev[id] : "");
+            return acc;
+          },
+          {} as Record<SpecCategoryId, string>
+        )
+      );
+
+      setSections((prev) =>
+        SPEC_CATEGORY_ORDER.reduce(
+          (acc, id) => {
+            const incoming = draft.sections[id];
+            const hasIncomingSpecs = incoming.specs.length > 0;
+            const nextSpecs = hasIncomingSpecs
+              ? incoming.specs.map((row) => ({ ...row }))
+              : mode === "edit"
+              ? prev[id].specs
+              : [{ label: "", value: "" }];
+
+            acc[id] = {
+              id,
+              title: SPEC_CATEGORY_META[id].label,
+              summary:
+                incoming.summary ?? (mode === "edit" ? prev[id].summary : ""),
+              specs: nextSpecs,
+            };
+            return acc;
+          },
+          {} as Record<SpecCategoryId, SpecSection>
+        )
+      );
+
+      if (draft.pros.length > 0 || mode === "create") {
+        setProsText(draft.pros.join("\n"));
+      }
+      if (draft.cons.length > 0 || mode === "create") {
+        setConsText(draft.cons.join("\n"));
+      }
+
+      setSubmitError(null);
+      setFieldErrors({});
+      setSuccessMsg(null);
+      setAiBanner({ missingFields });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [
+      mode,
+      brand,
+      name,
+      releaseDate,
+      startingPriceUsd,
+      startingPriceInr,
+      tagline,
+      overview,
+      finishName,
+      finishHex,
+      heightMm,
+      widthMm,
+      thicknessMm,
+      weightG,
+    ]
+  );
+
+  // Consume a draft transferred from the /admin AI Mode modal once on mount.
+  const consumedRef = useRef(false);
+  useEffect(() => {
+    if (!consumeAiDraft || mode !== "create" || consumedRef.current) return;
+    consumedRef.current = true;
+
+    try {
+      const raw = window.sessionStorage.getItem(AI_DRAFT_STORAGE_KEY);
+      if (!raw) return;
+      window.sessionStorage.removeItem(AI_DRAFT_STORAGE_KEY);
+
+      const parsed = JSON.parse(raw) as {
+        draft?: AiExtractedDevice;
+        missingFields?: string[];
+      };
+      if (parsed?.draft) {
+        applyAiDraft(parsed.draft, parsed.missingFields ?? []);
+      }
+    } catch {
+      // Ignore malformed sessionStorage payload cleanly.
+    }
+  }, [consumeAiDraft, mode, applyAiDraft]);
 
   const handleIdentityChange = (nextBrand: string, nextName: string) => {
     setBrand(nextBrand);
@@ -361,7 +538,7 @@ export function DeviceForm({
       className="mx-auto max-w-5xl space-y-6 px-4 py-8 pb-24 sm:px-6 lg:px-8"
     >
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link
             href="/admin"
@@ -374,7 +551,48 @@ export function DeviceForm({
             {mode === "edit" ? `Edit ${initialDevice?.name ?? "Device"}` : "Add New Device"}
           </h1>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setAiModalOpen(true)}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-[#2563eb] transition-colors hover:border-[#2563eb] hover:bg-blue-100/70"
+        >
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          <span>AI Mode</span>
+        </button>
       </div>
+
+      {aiBanner && (
+        <div
+          role="status"
+          className="flex items-start justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-950"
+        >
+          <div className="flex items-start gap-2.5">
+            <Sparkles
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#2563eb]"
+              aria-hidden="true"
+            />
+            <div className="space-y-1">
+              <p className="font-semibold">
+                AI Mode populated this form — nothing has been saved or published yet.
+              </p>
+              <p className="text-xs text-blue-900">
+                {aiBanner.missingFields.length > 0
+                  ? `Unstated fields left blank (complete before publishing): ${aiBanner.missingFields.join(", ")}.`
+                  : "Review every extracted spec carefully, add an image if needed, then click Publish Device."}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAiBanner(null)}
+            aria-label="Dismiss AI Mode notice"
+            className="shrink-0 rounded-md p-1 text-blue-700 hover:bg-blue-100"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {/* Feedback Alerts */}
       {submitError && (
@@ -985,6 +1203,12 @@ export function DeviceForm({
           </span>
         </button>
       </div>
+
+      <AiDeviceModal
+        isOpen={aiModalOpen}
+        onClose={() => setAiModalOpen(false)}
+        onFillForm={applyAiDraft}
+      />
     </form>
   );
 }
