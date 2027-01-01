@@ -1,0 +1,990 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  ImagePlus,
+  Plus,
+  Save,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
+import {
+  createDeviceAction,
+  updateDeviceAction,
+  uploadDeviceImageAction,
+} from "@/app/admin/actions";
+import { SPEC_CATEGORY_ORDER } from "@/lib/device-utils";
+import { SPEC_CATEGORY_META } from "@/lib/spec-categories";
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  slugifyDeviceName,
+} from "@/lib/validation/device";
+import { SpecCategoryIcon } from "@/components/SpecCategoryIcon";
+import type {
+  Device,
+  DeviceCategory,
+  ReleaseStatus,
+  SpecCategoryId,
+  SpecEntry,
+  SpecSection,
+} from "@/types/device";
+
+interface DeviceFormProps {
+  mode: "create" | "edit";
+  initialDevice?: Device;
+  storageEnabled: boolean;
+}
+
+const DEFAULT_HIGHLIGHTS: Record<SpecCategoryId, string> = {
+  display: "",
+  "chipset-ram": "",
+  camera: "",
+  battery: "",
+  "os-storage": "",
+  connectivity: "",
+};
+
+const DEFAULT_UNIT_HINTS: Record<SpecCategoryId, string> = {
+  display: "inches, Hz, nits, px",
+  "chipset-ram": "nm, GHz, GB",
+  camera: "MP, f/, mm, fps",
+  battery: "mAh, Wh, W",
+  "os-storage": "GB, TB, mm, g",
+  connectivity: "Gbps, Wi-Fi, BT, USB-C",
+};
+
+const DEFAULT_SPEC_LABELS: Record<SpecCategoryId, string[]> = {
+  display: ["Size & Type", "Resolution", "Refresh Rate", "Peak Brightness", "Protection"],
+  "chipset-ram": ["SoC", "CPU", "GPU", "Memory"],
+  camera: ["Primary", "Ultrawide", "Telephoto", "Front Camera", "Video"],
+  battery: ["Capacity", "Wired Charging", "Wireless Charging"],
+  "os-storage": ["Operating System", "Storage Options", "Expandable Storage"],
+  connectivity: ["Cellular / I/O", "Wi-Fi", "Bluetooth & NFC", "USB Port"],
+};
+
+function createEmptySections(): Record<SpecCategoryId, SpecSection> {
+  return SPEC_CATEGORY_ORDER.reduce(
+    (acc, id) => {
+      acc[id] = {
+        id,
+        title: SPEC_CATEGORY_META[id].label,
+        summary: "",
+        specs: DEFAULT_SPEC_LABELS[id].map((label) => ({ label, value: "" })),
+      };
+      return acc;
+    },
+    {} as Record<SpecCategoryId, SpecSection>
+  );
+}
+
+export function DeviceForm({
+  mode,
+  initialDevice,
+  storageEnabled,
+}: DeviceFormProps) {
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [name, setName] = useState(initialDevice?.name ?? "");
+  const [brand, setBrand] = useState(initialDevice?.brand ?? "");
+  const [category, setCategory] = useState<DeviceCategory>(
+    initialDevice?.category ?? "smartphone"
+  );
+  const [slug, setSlug] = useState(initialDevice?.slug ?? "");
+  const [slugTouched, setSlugTouched] = useState(mode === "edit");
+  const [releaseStatus, setReleaseStatus] = useState<ReleaseStatus>(
+    initialDevice?.releaseStatus ?? "released"
+  );
+  const [releaseDate, setReleaseDate] = useState(
+    initialDevice?.releaseDate ?? new Date().toISOString().slice(0, 10)
+  );
+  const [startingPriceUsd, setStartingPriceUsd] = useState(
+    initialDevice?.startingPriceUsd?.toString() ?? "999"
+  );
+  const [startingPriceInr, setStartingPriceInr] = useState(
+    initialDevice?.startingPriceInr?.toString() ?? ""
+  );
+  const [featured, setFeatured] = useState(initialDevice?.featured ?? false);
+  const [tagline, setTagline] = useState(initialDevice?.tagline ?? "");
+  const [overview, setOverview] = useState(initialDevice?.overview ?? "");
+  const [imageUrl, setImageUrl] = useState(initialDevice?.imageUrl ?? "");
+  const [finishName, setFinishName] = useState(
+    initialDevice?.finishName ?? "Obsidian Black"
+  );
+  const [finishHex, setFinishHex] = useState(
+    initialDevice?.finishHex ?? "#1e293b"
+  );
+
+  const [heightMm, setHeightMm] = useState(
+    initialDevice?.dimensions.heightMm?.toString() ?? ""
+  );
+  const [widthMm, setWidthMm] = useState(
+    initialDevice?.dimensions.widthMm?.toString() ?? ""
+  );
+  const [thicknessMm, setThicknessMm] = useState(
+    initialDevice?.dimensions.thicknessMm?.toString() ?? ""
+  );
+  const [weightG, setWeightG] = useState(
+    initialDevice?.dimensions.weightG?.toString() ?? ""
+  );
+
+  const [highlights, setHighlights] = useState<Record<SpecCategoryId, string>>(
+    initialDevice ? { ...initialDevice.highlights } : { ...DEFAULT_HIGHLIGHTS }
+  );
+  const [sections, setSections] = useState<Record<SpecCategoryId, SpecSection>>(
+    initialDevice
+      ? structuredClone(initialDevice.sections)
+      : createEmptySections()
+  );
+
+  const [prosText, setProsText] = useState((initialDevice?.pros ?? []).join("\n"));
+  const [consText, setConsText] = useState((initialDevice?.cons ?? []).join("\n"));
+  const [amazonUrl, setAmazonUrl] = useState(
+    initialDevice?.affiliateLinks?.amazonUrl ?? ""
+  );
+  const [flipkartUrl, setFlipkartUrl] = useState(
+    initialDevice?.affiliateLinks?.flipkartUrl ?? ""
+  );
+
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<
+    Record<string, string[] | undefined>
+  >({});
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const handleIdentityChange = (nextBrand: string, nextName: string) => {
+    setBrand(nextBrand);
+    setName(nextName);
+    if (!slugTouched) {
+      setSlug(slugifyDeviceName(nextBrand, nextName));
+    }
+  };
+
+  const handleSpecRowChange = (
+    catId: SpecCategoryId,
+    index: number,
+    key: keyof SpecEntry,
+    value: string
+  ) => {
+    setSections((prev) => {
+      const nextSpecs = [...prev[catId].specs];
+      nextSpecs[index] = { ...nextSpecs[index], [key]: value };
+      return {
+        ...prev,
+        [catId]: { ...prev[catId], specs: nextSpecs },
+      };
+    });
+  };
+
+  const handleAddSpecRow = (catId: SpecCategoryId) => {
+    setSections((prev) => ({
+      ...prev,
+      [catId]: {
+        ...prev[catId],
+        specs: [...prev[catId].specs, { label: "", value: "" }],
+      },
+    }));
+  };
+
+  const handleRemoveSpecRow = (catId: SpecCategoryId, index: number) => {
+    setSections((prev) => {
+      const nextSpecs = prev[catId].specs.filter((_, i) => i !== index);
+      return {
+        ...prev,
+        [catId]: {
+          ...prev[catId],
+          specs: nextSpecs.length > 0 ? nextSpecs : [{ label: "", value: "" }],
+        },
+      };
+    });
+  };
+
+  const handleFileUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploadError(null);
+
+    if (
+      !ALLOWED_IMAGE_MIME_TYPES.includes(
+        file.type as (typeof ALLOWED_IMAGE_MIME_TYPES)[number]
+      )
+    ) {
+      setUploadError("Please select a JPEG, PNG, WebP, or AVIF image.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError("Image must be 5 MB or smaller.");
+      return;
+    }
+
+    if (!storageEnabled) {
+      setUploadError(
+        "Supabase Storage is not connected yet. Paste a local (/images/...) or HTTPS image URL below for dev previews."
+      );
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const result = await uploadDeviceImageAction(fd);
+      if (!result.ok || !result.data) {
+        setUploadError(result.error ?? "Upload failed.");
+      } else {
+        setImageUrl(result.data.url);
+      }
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmitError(null);
+    setFieldErrors({});
+    setSuccessMsg(null);
+
+    const cleanedSections = SPEC_CATEGORY_ORDER.reduce(
+      (acc, id) => {
+        const filteredSpecs = sections[id].specs
+          .map((row) => ({
+            label: row.label.trim(),
+            value: row.value.trim(),
+          }))
+          .filter((row) => row.label.length > 0 && row.value.length > 0);
+
+        acc[id] = {
+          id,
+          title: SPEC_CATEGORY_META[id].label,
+          summary: sections[id].summary.trim(),
+          specs: filteredSpecs,
+        };
+        return acc;
+      },
+      {} as Record<SpecCategoryId, SpecSection>
+    );
+
+    const payload = {
+      slug: slug.trim().toLowerCase(),
+      name: name.trim(),
+      brand: brand.trim(),
+      category,
+      releaseStatus,
+      releaseDate,
+      startingPriceUsd: Number(startingPriceUsd || 0),
+      startingPriceInr: startingPriceInr.trim()
+        ? Number(startingPriceInr)
+        : "",
+      featured,
+      tagline: tagline.trim(),
+      imageUrl: imageUrl.trim(),
+      overview: overview.trim(),
+      finishName: finishName.trim() || "Obsidian Black",
+      finishHex: finishHex.trim() || "#1e293b",
+      dimensions: {
+        heightMm: Number(heightMm || 0),
+        widthMm: Number(widthMm || 0),
+        thicknessMm: Number(thicknessMm || 0),
+        weightG: Number(weightG || 0),
+      },
+      highlights: SPEC_CATEGORY_ORDER.reduce(
+        (acc, id) => {
+          acc[id] = highlights[id].trim();
+          return acc;
+        },
+        {} as Record<SpecCategoryId, string>
+      ),
+      sections: cleanedSections,
+      pros: prosText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean),
+      cons: consText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean),
+      affiliateLinks: {
+        amazonUrl: amazonUrl.trim(),
+        flipkartUrl: flipkartUrl.trim(),
+      },
+    };
+
+    startTransition(async () => {
+      const result =
+        mode === "edit" && initialDevice
+          ? await updateDeviceAction(initialDevice.id, payload)
+          : await createDeviceAction(payload);
+
+      if (!result.ok) {
+        setSubmitError(result.error ?? "Failed to save device.");
+        if (result.fieldErrors) {
+          setFieldErrors(result.fieldErrors);
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      setSuccessMsg(
+        mode === "edit"
+          ? "Device updated successfully."
+          : "Device created successfully."
+      );
+      router.push("/admin");
+      router.refresh();
+    });
+  };
+
+  const inputClass =
+    "w-full rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-sm text-[#0f172a] placeholder:text-[#94a3b8] transition-colors focus:border-[#2563eb] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20";
+  const labelClass =
+    "block text-[11px] font-semibold uppercase tracking-wider text-[#475569] mb-1";
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="mx-auto max-w-5xl space-y-6 px-4 py-8 pb-24 sm:px-6 lg:px-8"
+    >
+      {/* Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <Link
+            href="/admin"
+            className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748b] hover:text-[#0f172a]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Back to catalog</span>
+          </Link>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#0f172a] sm:text-3xl">
+            {mode === "edit" ? `Edit ${initialDevice?.name ?? "Device"}` : "Add New Device"}
+          </h1>
+        </div>
+      </div>
+
+      {/* Feedback Alerts */}
+      {submitError && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-semibold">{submitError}</p>
+            {Object.keys(fieldErrors).length > 0 && (
+              <ul className="list-disc pl-4 text-xs">
+                {Object.entries(fieldErrors).map(([field, messages]) =>
+                  messages?.length ? (
+                    <li key={field}>
+                      <span className="font-semibold">{field}:</span>{" "}
+                      {messages.join(", ")}
+                    </li>
+                  ) : null
+                )}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+
+      {successMsg && (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+          <span>{successMsg}</span>
+        </div>
+      )}
+
+      {/* 1. Core Identity & Metadata */}
+      <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 sm:p-6 space-y-5">
+        <div className="border-b border-[#e2e8f0] pb-3">
+          <h2 className="font-display text-lg font-bold text-[#0f172a]">
+            Core Details
+          </h2>
+          <p className="text-xs text-[#64748b]">
+            Brand identity, routing slug, pricing, release status, and global dimensions.
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <label htmlFor="dev-brand" className={labelClass}>
+              Brand *
+            </label>
+            <input
+              id="dev-brand"
+              required
+              value={brand}
+              onChange={(e) => handleIdentityChange(e.target.value, name)}
+              placeholder="Apple"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="dev-name" className={labelClass}>
+              Device Name *
+            </label>
+            <input
+              id="dev-name"
+              required
+              value={name}
+              onChange={(e) => handleIdentityChange(brand, e.target.value)}
+              placeholder="iPhone 17 Pro Max"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="dev-category" className={labelClass}>
+              Category *
+            </label>
+            <select
+              id="dev-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as DeviceCategory)}
+              className={inputClass}
+            >
+              <option value="smartphone">Smartphone</option>
+              <option value="laptop">Laptop</option>
+            </select>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label htmlFor="dev-slug" className={labelClass}>
+              URL Slug *
+            </label>
+            <div className="flex items-center rounded-lg border border-[#e2e8f0] bg-[#f8fafc] focus-within:border-[#2563eb] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#2563eb]/20">
+              <span className="pl-3 text-xs font-mono text-[#64748b]">
+                /device/
+              </span>
+              <input
+                id="dev-slug"
+                required
+                value={slug}
+                onChange={(e) => {
+                  setSlugTouched(true);
+                  setSlug(e.target.value.toLowerCase());
+                }}
+                placeholder="apple-iphone-17-pro-max"
+                className="w-full bg-transparent px-1 py-2 font-mono text-sm text-[#0f172a] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="dev-status" className={labelClass}>
+              Release Status *
+            </label>
+            <select
+              id="dev-status"
+              value={releaseStatus}
+              onChange={(e) => setReleaseStatus(e.target.value as ReleaseStatus)}
+              className={inputClass}
+            >
+              <option value="released">Released</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="rumored">Rumored</option>
+              <option value="discontinued">Discontinued</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="dev-release-date" className={labelClass}>
+              Release Date *
+            </label>
+            <input
+              id="dev-release-date"
+              type="date"
+              required
+              value={releaseDate}
+              onChange={(e) => setReleaseDate(e.target.value)}
+              className={`${inputClass} tabular-nums`}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="dev-price-usd" className={labelClass}>
+              Starting Price (USD) *
+            </label>
+            <input
+              id="dev-price-usd"
+              type="number"
+              min="0"
+              required
+              value={startingPriceUsd}
+              onChange={(e) => setStartingPriceUsd(e.target.value)}
+              className={`${inputClass} tabular-nums`}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="dev-price-inr" className={labelClass}>
+              Starting Price (INR, optional)
+            </label>
+            <input
+              id="dev-price-inr"
+              type="number"
+              min="0"
+              value={startingPriceInr}
+              onChange={(e) => setStartingPriceInr(e.target.value)}
+              placeholder="144900"
+              className={`${inputClass} tabular-nums`}
+            />
+          </div>
+        </div>
+
+        {/* Dimensions & Finish */}
+        <div className="grid gap-4 border-t border-[#f1f5f9] pt-4 sm:grid-cols-2 lg:grid-cols-6">
+          <div>
+            <label htmlFor="dim-h" className={labelClass}>
+              Height (mm)
+            </label>
+            <input
+              id="dim-h"
+              type="number"
+              step="0.01"
+              min="0"
+              value={heightMm}
+              onChange={(e) => setHeightMm(e.target.value)}
+              placeholder="163.0"
+              className={`${inputClass} tabular-nums`}
+            />
+          </div>
+          <div>
+            <label htmlFor="dim-w" className={labelClass}>
+              Width (mm)
+            </label>
+            <input
+              id="dim-w"
+              type="number"
+              step="0.01"
+              min="0"
+              value={widthMm}
+              onChange={(e) => setWidthMm(e.target.value)}
+              placeholder="77.6"
+              className={`${inputClass} tabular-nums`}
+            />
+          </div>
+          <div>
+            <label htmlFor="dim-t" className={labelClass}>
+              Thickness (mm)
+            </label>
+            <input
+              id="dim-t"
+              type="number"
+              step="0.01"
+              min="0"
+              value={thicknessMm}
+              onChange={(e) => setThicknessMm(e.target.value)}
+              placeholder="8.25"
+              className={`${inputClass} tabular-nums`}
+            />
+          </div>
+          <div>
+            <label htmlFor="dim-g" className={labelClass}>
+              Weight (g)
+            </label>
+            <input
+              id="dim-g"
+              type="number"
+              step="1"
+              min="0"
+              value={weightG}
+              onChange={(e) => setWeightG(e.target.value)}
+              placeholder="227"
+              className={`${inputClass} tabular-nums`}
+            />
+          </div>
+          <div>
+            <label htmlFor="dev-finish" className={labelClass}>
+              Finish Name
+            </label>
+            <input
+              id="dev-finish"
+              value={finishName}
+              onChange={(e) => setFinishName(e.target.value)}
+              placeholder="Desert Titanium"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="dev-hex" className={labelClass}>
+              Finish Color
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                aria-label="Pick finish color"
+                value={/^#[0-9a-fA-F]{6}$/.test(finishHex) ? finishHex : "#1e293b"}
+                onChange={(e) => setFinishHex(e.target.value)}
+                className="h-9 w-10 cursor-pointer rounded-md border border-[#e2e8f0] bg-white p-0.5"
+              />
+              <input
+                id="dev-hex"
+                value={finishHex}
+                onChange={(e) => setFinishHex(e.target.value)}
+                className={`${inputClass} font-mono text-xs`}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Tagline, Overview & Featured Toggle */}
+        <div className="space-y-4 border-t border-[#f1f5f9] pt-4">
+          <div>
+            <label htmlFor="dev-tagline" className={labelClass}>
+              Short Tagline *
+            </label>
+            <input
+              id="dev-tagline"
+              required
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value)}
+              placeholder="One-line objective hardware summary displayed beneath the H1."
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="dev-overview" className={labelClass}>
+              Short Original Editorial Overview * (AdSense thin-content safeguard)
+            </label>
+            <textarea
+              id="dev-overview"
+              required
+              rows={3}
+              value={overview}
+              onChange={(e) => setOverview(e.target.value)}
+              placeholder="2–3 crisp, original sentences summarizing hardware positioning, thermals, display, and key trade-offs..."
+              className={inputClass}
+            />
+          </div>
+
+          <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#0f172a]">
+            <input
+              type="checkbox"
+              checked={featured}
+              onChange={(e) => setFeatured(e.target.checked)}
+              className="h-4 w-4 rounded border-[#cbd5e1] text-[#2563eb] focus:ring-[#2563eb]"
+            />
+            <span>Feature this device on the SB Ultra home page hero card</span>
+          </label>
+        </div>
+      </section>
+
+      {/* 2. Spec-Card Image Upload */}
+      <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 sm:p-6 space-y-4">
+        <div className="border-b border-[#e2e8f0] pb-3">
+          <h2 className="font-display text-lg font-bold text-[#0f172a]">
+            Spec-Card Image
+          </h2>
+          <p className="text-xs text-[#64748b]">
+            Uploaded securely to the Supabase Storage{" "}
+            <code className="rounded bg-[#f1f5f9] px-1 py-0.5 font-mono text-[11px]">
+              device-images
+            </code>{" "}
+            bucket (JPEG, PNG, WebP, or AVIF — max 5 MB). Optional; falls back to the studio silhouette if blank.
+          </p>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-12 sm:items-center">
+          <div className="sm:col-span-4">
+            <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#cbd5e1] bg-[#f8fafc] p-3">
+              {imageUrl ? (
+                <>
+                  <img
+                    src={imageUrl}
+                    alt="Spec-card preview"
+                    className="h-full w-full object-contain"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setImageUrl("")}
+                    aria-label="Remove image"
+                    className="absolute right-2 top-2 rounded-full border border-[#e2e8f0] bg-white p-1 text-[#64748b] shadow-xs hover:text-rose-600"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </>
+              ) : (
+                <div className="text-center text-xs text-[#64748b]">
+                  <ImagePlus className="mx-auto mb-1.5 h-6 w-6 text-[#94a3b8]" aria-hidden="true" />
+                  <p>No image uploaded</p>
+                  <p className="text-[11px] text-[#94a3b8]">Studio silhouette active</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="sm:col-span-8 space-y-3">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                disabled={isUploading}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-4 py-2 text-sm font-semibold text-[#0f172a] transition-colors hover:border-[#2563eb] hover:text-[#2563eb] disabled:opacity-60"
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                <span>{isUploading ? "Uploading..." : "Upload Image"}</span>
+              </button>
+              {!storageEnabled && (
+                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-200">
+                  Local dev mode — paste URL below
+                </span>
+              )}
+            </div>
+
+            {uploadError && (
+              <p className="text-xs font-medium text-rose-600">{uploadError}</p>
+            )}
+
+            <div>
+              <label htmlFor="dev-image-url" className={labelClass}>
+                Image URL (auto-filled after upload or paste local / HTTPS URL)
+              </label>
+              <input
+                id="dev-image-url"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="https://... or /images/iphone-16-pro-max.webp"
+                className={`${inputClass} font-mono text-xs`}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. All 6 Core Spec Categories */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="font-display text-xl font-bold text-[#0f172a]">
+            6 Core Specification Categories
+          </h2>
+          <p className="text-xs text-[#64748b]">
+            Use consistent global metric units: mm, g, mAh, Wh, inches, W, MP, Hz, nits, GB/TB.
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          {SPEC_CATEGORY_ORDER.map((catId) => {
+            const meta = SPEC_CATEGORY_META[catId];
+            const section = sections[catId];
+
+            return (
+              <div
+                key={catId}
+                className="rounded-2xl border border-[#e2e8f0] bg-white p-5 space-y-4"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-[#f1f5f9] pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <SpecCategoryIcon categoryId={catId} size="md" />
+                    <div>
+                      <h3 className="font-display text-base font-bold text-[#0f172a]">
+                        {meta.label}
+                      </h3>
+                      <p className="text-[11px] text-[#64748b]">
+                        Units: {DEFAULT_UNIT_HINTS[catId]}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor={`hl-${catId}`} className={labelClass}>
+                    Hero Card Highlight Line *
+                  </label>
+                  <input
+                    id={`hl-${catId}`}
+                    required
+                    value={highlights[catId]}
+                    onChange={(e) =>
+                      setHighlights((prev) => ({ ...prev, [catId]: e.target.value }))
+                    }
+                    placeholder={`Short ${meta.shortLabel.toLowerCase()} summary shown on hero card`}
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor={`sum-${catId}`} className={labelClass}>
+                    Section Summary
+                  </label>
+                  <input
+                    id={`sum-${catId}`}
+                    value={section.summary}
+                    onChange={(e) =>
+                      setSections((prev) => ({
+                        ...prev,
+                        [catId]: { ...prev[catId], summary: e.target.value },
+                      }))
+                    }
+                    placeholder={`One-line subtitle for the ${meta.label} card`}
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className={labelClass}>Detailed Spec Rows</span>
+                    <button
+                      type="button"
+                      onClick={() => handleAddSpecRow(catId)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563eb] hover:text-[#1d4ed8]"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Add row</span>
+                    </button>
+                  </div>
+
+                  {section.specs.map((row, idx) => (
+                    <div key={`${catId}-${idx}`} className="flex items-center gap-2">
+                      <input
+                        value={row.label}
+                        onChange={(e) =>
+                          handleSpecRowChange(catId, idx, "label", e.target.value)
+                        }
+                        placeholder="Label"
+                        aria-label={`${meta.label} row ${idx + 1} label`}
+                        className="w-2/5 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-1.5 text-xs text-[#0f172a] focus:border-[#2563eb] focus:bg-white focus:outline-none"
+                      />
+                      <input
+                        value={row.value}
+                        onChange={(e) =>
+                          handleSpecRowChange(catId, idx, "value", e.target.value)
+                        }
+                        placeholder="Value (with units)"
+                        aria-label={`${meta.label} row ${idx + 1} value`}
+                        className="w-3/5 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-1.5 text-xs text-[#0f172a] tabular-nums focus:border-[#2563eb] focus:bg-white focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveSpecRow(catId, idx)}
+                        aria-label={`Remove ${meta.label} row ${idx + 1}`}
+                        className="shrink-0 rounded-md p-1.5 text-[#94a3b8] hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. Pros, Cons & Affiliate Links */}
+      <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 sm:p-6 space-y-4">
+        <div className="border-b border-[#e2e8f0] pb-3">
+          <h2 className="font-display text-lg font-bold text-[#0f172a]">
+            Summary Points &amp; Affiliate Links
+          </h2>
+          <p className="text-xs text-[#64748b]">
+            Enter one bullet per line for strengths and trade-offs. Outbound affiliate links automatically apply sponsored rel attributes.
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <label htmlFor="dev-pros" className={labelClass}>
+              Hardware Strengths (one per line)
+            </label>
+            <textarea
+              id="dev-pros"
+              rows={3}
+              value={prosText}
+              onChange={(e) => setProsText(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="dev-cons" className={labelClass}>
+              Trade-offs (one per line)
+            </label>
+            <textarea
+              id="dev-cons"
+              rows={3}
+              value={consText}
+              onChange={(e) => setConsText(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="dev-amazon" className={labelClass}>
+              Amazon Affiliate URL
+            </label>
+            <input
+              id="dev-amazon"
+              type="url"
+              value={amazonUrl}
+              onChange={(e) => setAmazonUrl(e.target.value)}
+              placeholder="https://www.amazon.com/..."
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="dev-flipkart" className={labelClass}>
+              Flipkart Affiliate URL
+            </label>
+            <input
+              id="dev-flipkart"
+              type="url"
+              value={flipkartUrl}
+              onChange={(e) => setFlipkartUrl(e.target.value)}
+              placeholder="https://www.flipkart.com/..."
+              className={inputClass}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Sticky Action Bar */}
+      <div className="sticky bottom-16 z-30 flex items-center justify-between gap-3 rounded-2xl border border-[#e2e8f0] bg-white/95 p-4 shadow-sm backdrop-blur-sm md:bottom-4">
+        <Link
+          href="/admin"
+          className="rounded-lg border border-[#e2e8f0] bg-white px-4 py-2 text-sm font-semibold text-[#475569] hover:text-[#0f172a]"
+        >
+          Cancel
+        </Link>
+        <button
+          type="submit"
+          disabled={isPending || isUploading}
+          className="inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <Save className="h-4 w-4" aria-hidden="true" />
+          <span>
+            {isPending
+              ? "Saving..."
+              : mode === "edit"
+              ? "Save Changes"
+              : "Publish Device"}
+          </span>
+        </button>
+      </div>
+    </form>
+  );
+}

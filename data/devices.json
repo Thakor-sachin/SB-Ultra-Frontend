@@ -1,0 +1,704 @@
+[
+  {
+    "id": "dev-iphone-16-pro-max",
+    "slug": "apple-iphone-16-pro-max",
+    "name": "iPhone 16 Pro Max",
+    "brand": "Apple",
+    "category": "smartphone",
+    "releaseDate": "2024-09-20",
+    "startingPriceUsd": 1199,
+    "startingPriceInr": 144900,
+    "featured": true,
+    "tagline": "Grade 5 titanium flagship with a 6.9-inch LTPO OLED panel and 5x tetraprism optics.",
+    "overview": "Apple's largest flagship pairs a 6.9-inch 120 Hz Super Retina XDR display with thinner borders, a 3 nm A18 Pro chipset, and a dedicated capacitive Camera Control key. At 227 g and 8.25 mm thick, it delivers the longest battery endurance in the iPhone lineup alongside 4K 120 fps Dolby Vision capture and 10 Gbps USB-C transfer speeds.",
+    "finishName": "Desert Titanium",
+    "finishHex": "#b89f8d",
+    "dimensions": {
+      "heightMm": 163.0,
+      "widthMm": 77.6,
+      "thicknessMm": 8.25,
+      "weightG": 227
+    },
+    "highlights": {
+      "display": "6.9\" LTPO OLED, 120 Hz, 2,000 nits",
+      "chipset-ram": "Apple A18 Pro (3 nm), 8 GB RAM",
+      "camera": "48 MP + 48 MP + 12 MP (5x optical)",
+      "battery": "4,685 mAh, 30 W wired / 25 W MagSafe",
+      "os-storage": "iOS 18, 256 GB – 1 TB NVMe",
+      "connectivity": "5G, Wi-Fi 7, BT 5.3, USB-C 10 Gbps"
+    },
+    "sections": {
+      "display": {
+        "id": "display",
+        "title": "Display",
+        "summary": "6.9-inch LTPO Super Retina XDR OLED with adaptive 1–120 Hz refresh rate",
+        "specs": [
+          { "label": "Size & Type", "value": "6.9 inches, LTPO Super Retina XDR OLED" },
+          { "label": "Resolution", "value": "2868 × 1320 px (460 ppi)" },
+          { "label": "Refresh Rate", "value": "1 – 120 Hz ProMotion adaptive" },
+          { "label": "Peak Brightness", "value": "2,000 nits outdoor / 1,600 nits HDR" },
+          { "label": "Protection", "value": "Ceramic Shield (latest generation)" }
+        ]
+      },
+      "chipset-ram": {
+        "id": "chipset-ram",
+        "title": "Chipset & RAM",
+        "summary": "3 nm Apple A18 Pro silicon with 6-core GPU and 16-core Neural Engine",
+        "specs": [
+          { "label": "SoC", "value": "Apple A18 Pro (TSMC 3 nm N3E)" },
+          { "label": "CPU", "value": "6-core (2 performance + 4 efficiency)" },
+          { "label": "GPU", "value": "6-core with hardware ray tracing" },
+          { "label": "Memory", "value": "8 GB unified LPDDR5X" },
+          { "label": "Neural Engine", "value": "16-core (35 TOPS)" }
+        ]
+      },
+      "camera": {
+        "id": "camera",
+        "title": "Camera",
+        "summary": "Triple rear array with 48 MP main, 48 MP ultrawide, and 12 MP 5x tetraprism",
+        "specs": [
+          { "label": "Primary", "value": "48 MP, f/1.78, 24 mm, sensor-shift OIS" },
+          { "label": "Ultrawide", "value": "48 MP, f/2.2, 13 mm, 120° FOV, macro" },
+          { "label": "Telephoto", "value": "12 MP, f/2.8, 120 mm (5x optical zoom)" },
+          { "label": "Front Camera", "value": "12 MP, f/1.9, PDAF + Face ID" },
+          { "label": "Video", "value": "4K up to 120 fps Dolby Vision, ProRes Log" }
+        ]
+      },
+      "battery": {
+        "id": "battery",
+        "title": "Battery",
+        "summary": "4,685 mAh cell with up to 30 W wired PD and 25 W MagSafe wireless",
+        "specs": [
+          { "label": "Capacity", "value": "4,685 mAh (18.17 Wh)" },
+          { "label": "Wired Charging", "value": "Up to 30 W USB-PD (50% in ~30 min)" },
+          { "label": "Wireless Charging", "value": "25 W MagSafe / 15 W Qi2" },
+          { "label": "Reverse Wired", "value": "4.5 W via USB-C" },
+          { "label": "Rated Video Playback", "value": "Up to 33 hours" }
+        ]
+      },
+      "os-storage": {
+        "id": "os-storage",
+        "title": "OS & Storage",
+        "summary": "iOS 18 with NVMe storage tiers up to 1 TB and IP68 sealing",
+        "specs": [
+          { "label": "Operating System", "value": "iOS 18" },
+          { "label": "Storage Options", "value": "256 GB / 512 GB / 1 TB NVMe" },
+          { "label": "Expandable Storage", "value": "No" },
+          { "label": "Dimensions", "value": "163.0 × 77.6 × 8.25 mm" },
+          { "label": "Weight & Rating", "value": "227 g, IP68 (6 m for 30 min)" }
+        ]
+      },
+      "connectivity": {
+        "id": "connectivity",
+        "title": "Connectivity",
+        "summary": "Tri-band Wi-Fi 7, 5G sub-6/mmWave, Bluetooth 5.3, and USB 3.2 Gen 2",
+        "specs": [
+          { "label": "Cellular", "value": "5G (Sub-6 GHz / mmWave), Dual eSIM" },
+          { "label": "Wi-Fi", "value": "Wi-Fi 7 (802.11be), 2×2 MIMO" },
+          { "label": "Bluetooth & NFC", "value": "Bluetooth 5.3, NFC, Ultra Wideband Gen 2" },
+          { "label": "USB Port", "value": "USB-C 3.2 Gen 2 (10 Gbps), DisplayPort" },
+          { "label": "Positioning", "value": "Dual-frequency GPS, GLONASS, Galileo, NavIC" }
+        ]
+      }
+    },
+    "pros": [
+      "Class-leading 4K 120 fps Dolby Vision video capture",
+      "Very strong all-day battery life from the 4,685 mAh cell",
+      "Bright, color-accurate 6.9-inch LTPO OLED panel"
+    ],
+    "cons": [
+      "Wired charging peaks near 30 W compared with faster Android rivals",
+      "Large 163.0 mm height and 227 g weight require two-handed use"
+    ],
+    "affiliateLinks": {
+      "amazonUrl": "https://www.amazon.com/s?k=iPhone+16+Pro+Max",
+      "flipkartUrl": "https://www.flipkart.com/search?q=iPhone+16+Pro+Max"
+    },
+    "updatedAt": "2026-12-30"
+  },
+  {
+    "id": "dev-galaxy-s25-ultra",
+    "slug": "samsung-galaxy-s25-ultra",
+    "name": "Galaxy S25 Ultra",
+    "brand": "Samsung",
+    "category": "smartphone",
+    "releaseDate": "2025-02-07",
+    "startingPriceUsd": 1299,
+    "startingPriceInr": 129999,
+    "featured": false,
+    "tagline": "Flat-edged titanium flagship with Snapdragon 8 Elite, 200 MP sensor, and built-in S Pen.",
+    "overview": "Samsung refined the Ultra chassis into a lighter 218 g titanium frame with flat sides and an anti-reflective 6.9-inch Dynamic AMOLED 2X panel. Powered by the Snapdragon 8 Elite for Galaxy with 12 GB RAM, it pairs dual telephoto lenses (3x and 5x) with 45 W fast charging and seven years of Android OS updates.",
+    "finishName": "Titanium Silverblue",
+    "finishHex": "#7c91a8",
+    "dimensions": {
+      "heightMm": 162.8,
+      "widthMm": 77.6,
+      "thicknessMm": 8.2,
+      "weightG": 218
+    },
+    "highlights": {
+      "display": "6.9\" AMOLED 2X, 120 Hz, 2,600 nits",
+      "chipset-ram": "Snapdragon 8 Elite (3 nm), 12 GB RAM",
+      "camera": "200 MP + 50 MP + 50 MP + 10 MP",
+      "battery": "5,000 mAh, 45 W wired / 15 W Qi2",
+      "os-storage": "Android 15 (7 yr), 256 GB – 1 TB",
+      "connectivity": "5G, Wi-Fi 7, BT 5.4, UWB, USB-C"
+    },
+    "sections": {
+      "display": {
+        "id": "display",
+        "title": "Display",
+        "summary": "6.9-inch QHD+ Dynamic AMOLED 2X with Gorilla Armor 2 anti-reflective glass",
+        "specs": [
+          { "label": "Size & Type", "value": "6.9 inches, Dynamic AMOLED 2X LTPO" },
+          { "label": "Resolution", "value": "3120 × 1440 px (498 ppi)" },
+          { "label": "Refresh Rate", "value": "1 – 120 Hz adaptive" },
+          { "label": "Peak Brightness", "value": "2,600 nits" },
+          { "label": "Protection", "value": "Corning Gorilla Armor 2 (anti-reflective)" }
+        ]
+      },
+      "chipset-ram": {
+        "id": "chipset-ram",
+        "title": "Chipset & RAM",
+        "summary": "Qualcomm Snapdragon 8 Elite for Galaxy with larger vapor chamber cooling",
+        "specs": [
+          { "label": "SoC", "value": "Snapdragon 8 Elite for Galaxy (3 nm)" },
+          { "label": "CPU", "value": "8-core Oryon (up to 4.47 GHz)" },
+          { "label": "GPU", "value": "Adreno 830" },
+          { "label": "Memory", "value": "12 GB LPDDR5X" },
+          { "label": "Stylus", "value": "Integrated S Pen (passive)" }
+        ]
+      },
+      "camera": {
+        "id": "camera",
+        "title": "Camera",
+        "summary": "Quad-camera system led by a 200 MP main sensor and dual optical telephotos",
+        "specs": [
+          { "label": "Primary", "value": "200 MP, f/1.7, 24 mm, multi-directional PDAF, OIS" },
+          { "label": "Ultrawide", "value": "50 MP, f/1.9, 120° FOV, macro" },
+          { "label": "Telephoto 3x", "value": "10 MP, f/2.4, 67 mm, OIS" },
+          { "label": "Telephoto 5x", "value": "50 MP, f/3.4, 111 mm, periscope OIS" },
+          { "label": "Video", "value": "8K at 30 fps, 4K at 120 fps, 10-bit Log" }
+        ]
+      },
+      "battery": {
+        "id": "battery",
+        "title": "Battery",
+        "summary": "5,000 mAh battery supporting 45 W wired Super Fast Charging 2.0",
+        "specs": [
+          { "label": "Capacity", "value": "5,000 mAh" },
+          { "label": "Wired Charging", "value": "45 W PD 3.0 (65% in ~30 min)" },
+          { "label": "Wireless Charging", "value": "15 W Qi2 Ready" },
+          { "label": "Reverse Wireless", "value": "4.5 W Wireless PowerShare" },
+          { "label": "Thermal Design", "value": "Expanded vapor chamber (+40% area)" }
+        ]
+      },
+      "os-storage": {
+        "id": "os-storage",
+        "title": "OS & Storage",
+        "summary": "Android 15 with One UI 7 and seven guaranteed OS upgrades",
+        "specs": [
+          { "label": "Operating System", "value": "Android 15, One UI 7 (7 years updates)" },
+          { "label": "Storage Options", "value": "256 GB / 512 GB / 1 TB UFS 4.0" },
+          { "label": "Expandable Storage", "value": "No" },
+          { "label": "Dimensions", "value": "162.8 × 77.6 × 8.2 mm" },
+          { "label": "Weight & Rating", "value": "218 g, IP68 (1.5 m for 30 min)" }
+        ]
+      },
+      "connectivity": {
+        "id": "connectivity",
+        "title": "Connectivity",
+        "summary": "Wi-Fi 7, Bluetooth 5.4, Dual SIM + eSIM, and DisplayPort USB-C",
+        "specs": [
+          { "label": "Cellular", "value": "5G Sub-6 / mmWave, Dual Nano-SIM + eSIM" },
+          { "label": "Wi-Fi", "value": "Wi-Fi 7 (802.11be), tri-band" },
+          { "label": "Bluetooth & NFC", "value": "Bluetooth 5.4, NFC, UWB" },
+          { "label": "USB Port", "value": "USB-C 3.2 Gen 1, DisplayPort 1.2 (DeX)" },
+          { "label": "Biometrics", "value": "Ultrasonic in-display fingerprint sensor" }
+        ]
+      }
+    },
+    "pros": [
+      "Anti-reflective Gorilla Armor 2 dramatically reduces outdoor glare",
+      "Versatile quad camera coverage from 13 mm to 111 mm optical",
+      "Built-in S Pen plus seven years of software support"
+    ],
+    "cons": [
+      "5,000 mAh cell capacity has remained unchanged for generations",
+      "S Pen no longer includes Bluetooth Air Actions"
+    ],
+    "affiliateLinks": {
+      "amazonUrl": "https://www.amazon.com/s?k=Samsung+Galaxy+S25+Ultra",
+      "flipkartUrl": "https://www.flipkart.com/search?q=Samsung+Galaxy+S25+Ultra"
+    },
+    "updatedAt": "2026-12-30"
+  },
+  {
+    "id": "dev-pixel-9-pro",
+    "slug": "google-pixel-9-pro",
+    "name": "Pixel 9 Pro",
+    "brand": "Google",
+    "category": "smartphone",
+    "releaseDate": "2024-09-04",
+    "startingPriceUsd": 999,
+    "startingPriceInr": 109999,
+    "featured": false,
+    "tagline": "Compact 6.3-inch Pro flagship with 3,000-nit LTPO display, 16 GB RAM, and 5x periscope.",
+    "overview": "The Pixel 9 Pro delivers Google's full Pro camera hardware inside a pocketable 6.3-inch footprint weighing 199 g. It pairs 16 GB RAM and the Tensor G4 processor with a remarkably bright 3,000-nit Super Actua OLED panel, clean Android software, and seven years of OS and Pixel Drop updates.",
+    "finishName": "Hazel",
+    "finishHex": "#7e857e",
+    "dimensions": {
+      "heightMm": 152.8,
+      "widthMm": 72.0,
+      "thicknessMm": 8.5,
+      "weightG": 199
+    },
+    "highlights": {
+      "display": "6.3\" LTPO OLED, 120 Hz, 3,000 nits",
+      "chipset-ram": "Google Tensor G4 (4 nm), 16 GB RAM",
+      "camera": "50 MP + 48 MP + 48 MP (5x optical)",
+      "battery": "4,700 mAh, 27 W wired / 21 W wireless",
+      "os-storage": "Android 15 (7 yr), 128 GB – 1 TB",
+      "connectivity": "5G, Wi-Fi 7, BT 5.3, UWB, USB-C"
+    },
+    "sections": {
+      "display": {
+        "id": "display",
+        "title": "Display",
+        "summary": "6.3-inch Super Actua LTPO OLED rated up to 3,000 nits peak brightness",
+        "specs": [
+          { "label": "Size & Type", "value": "6.3 inches, LTPO Super Actua OLED" },
+          { "label": "Resolution", "value": "2856 × 1280 px (495 ppi)" },
+          { "label": "Refresh Rate", "value": "1 – 120 Hz adaptive" },
+          { "label": "Peak Brightness", "value": "3,000 nits peak / 2,000 nits HDR" },
+          { "label": "Protection", "value": "Corning Gorilla Glass Victus 2" }
+        ]
+      },
+      "chipset-ram": {
+        "id": "chipset-ram",
+        "title": "Chipset & RAM",
+        "summary": "Google Tensor G4 paired with Titan M2 security and 16 GB LPDDR5X RAM",
+        "specs": [
+          { "label": "SoC", "value": "Google Tensor G4 (4 nm)" },
+          { "label": "CPU", "value": "8-core (1× Cortex-X4 + 3× A720 + 4× A520)" },
+          { "label": "GPU", "value": "Mali-G715 MC7" },
+          { "label": "Memory", "value": "16 GB LPDDR5X" },
+          { "label": "Security Chip", "value": "Titan M2 coprocessor" }
+        ]
+      },
+      "camera": {
+        "id": "camera",
+        "title": "Camera",
+        "summary": "High-resolution 50 MP main paired with matching 48 MP ultrawide and 5x telephoto",
+        "specs": [
+          { "label": "Primary", "value": "50 MP, f/1.68, 1/1.31\" sensor, OIS" },
+          { "label": "Ultrawide", "value": "48 MP, f/1.7, 123° FOV, Macro Focus" },
+          { "label": "Telephoto", "value": "48 MP, f/2.8, 5x optical zoom, OIS" },
+          { "label": "Front Camera", "value": "42 MP, f/2.2, 103° ultrawide AF" },
+          { "label": "Video", "value": "4K at 60 fps, 8K via Video Boost" }
+        ]
+      },
+      "battery": {
+        "id": "battery",
+        "title": "Battery",
+        "summary": "4,700 mAh battery with 27 W wired USB-PD and 21 W wireless charging",
+        "specs": [
+          { "label": "Capacity", "value": "4,700 mAh" },
+          { "label": "Wired Charging", "value": "27 W USB-PD PPS (55% in ~30 min)" },
+          { "label": "Wireless Charging", "value": "21 W (Pixel Stand) / 12 W Qi" },
+          { "label": "Reverse Wireless", "value": "Yes (Battery Share)" },
+          { "label": "Standby Claim", "value": "24+ hours (up to 100 hrs Extreme Saver)" }
+        ]
+      },
+      "os-storage": {
+        "id": "os-storage",
+        "title": "OS & Storage",
+        "summary": "Clean Android with 7 years of guaranteed platform and security updates",
+        "specs": [
+          { "label": "Operating System", "value": "Android 15 (7 years updates)" },
+          { "label": "Storage Options", "value": "128 GB / 256 GB / 512 GB / 1 TB UFS 3.1" },
+          { "label": "Expandable Storage", "value": "No" },
+          { "label": "Dimensions", "value": "152.8 × 72.0 × 8.5 mm" },
+          { "label": "Weight & Rating", "value": "199 g, IP68" }
+        ]
+      },
+      "connectivity": {
+        "id": "connectivity",
+        "title": "Connectivity",
+        "summary": "Wi-Fi 7, Bluetooth 5.3, Ultra Wideband, and Satellite SOS support",
+        "specs": [
+          { "label": "Cellular", "value": "5G Sub-6 / mmWave, Nano-SIM + eSIM" },
+          { "label": "Wi-Fi", "value": "Wi-Fi 7 (802.11be), tri-band" },
+          { "label": "Bluetooth & NFC", "value": "Bluetooth 5.3, NFC, UWB" },
+          { "label": "USB Port", "value": "USB-C 3.2 (10 Gbps), DisplayPort" },
+          { "label": "Biometrics", "value": "Ultrasonic in-display fingerprint + Face Unlock" }
+        ]
+      }
+    },
+    "pros": [
+      "One of the brightest 6.3-inch flagship displays available (3,000 nits)",
+      "Consistent 48 MP ultrawide and 5x telephoto in a compact 199 g body",
+      "Fast ultrasonic fingerprint scanner and 16 GB standard RAM"
+    ],
+    "cons": [
+      "128 GB base tier uses UFS 3.1 storage rather than UFS 4.0",
+      "Tensor G4 trails rival flagships in sustained 3D gaming throughput"
+    ],
+    "affiliateLinks": {
+      "amazonUrl": "https://www.amazon.com/s?k=Google+Pixel+9+Pro",
+      "flipkartUrl": "https://www.flipkart.com/search?q=Google+Pixel+9+Pro"
+    },
+    "updatedAt": "2026-12-30"
+  },
+  {
+    "id": "dev-macbook-pro-14-m4-pro",
+    "slug": "apple-macbook-pro-14-m4-pro",
+    "name": "MacBook Pro 14 (M4 Pro)",
+    "brand": "Apple",
+    "category": "laptop",
+    "releaseDate": "2024-11-08",
+    "startingPriceUsd": 1999,
+    "startingPriceInr": 199900,
+    "featured": false,
+    "tagline": "14.2-inch Liquid Retina XDR workstation with M4 Pro silicon and Thunderbolt 5.",
+    "overview": "The 14-inch MacBook Pro with M4 Pro combines sustained multi-core performance and silent efficiency in a 15.5 mm aluminum enclosure weighing 1,600 g. Key hardware upgrades include three Thunderbolt 5 ports (up to 120 Gbps), 24 GB unified memory standard, a 12 MP Center Stage webcam, and up to 22 hours of video playback.",
+    "finishName": "Space Black",
+    "finishHex": "#2e3136",
+    "dimensions": {
+      "heightMm": 221.2,
+      "widthMm": 312.6,
+      "thicknessMm": 15.5,
+      "weightG": 1600
+    },
+    "highlights": {
+      "display": "14.2\" Mini-LED, 120 Hz, 1,600 nits HDR",
+      "chipset-ram": "Apple M4 Pro (12-core), 24 GB RAM",
+      "camera": "12 MP Center Stage, 1080p HDR video",
+      "battery": "72.4 Wh, 70 W USB-C / MagSafe 3",
+      "os-storage": "macOS Sequoia, 512 GB – 4 TB SSD",
+      "connectivity": "3× Thunderbolt 5, HDMI, SDXC, Wi-Fi 6E"
+    },
+    "sections": {
+      "display": {
+        "id": "display",
+        "title": "Display",
+        "summary": "14.2-inch Liquid Retina XDR Mini-LED panel with optional nano-texture finish",
+        "specs": [
+          { "label": "Size & Type", "value": "14.2 inches, Liquid Retina XDR (Mini-LED)" },
+          { "label": "Resolution", "value": "3024 × 1964 px (254 ppi)" },
+          { "label": "Refresh Rate", "value": "Up to 120 Hz ProMotion adaptive" },
+          { "label": "Brightness", "value": "1,000 nits SDR / 1,600 nits HDR peak" },
+          { "label": "Color Gamut", "value": "Wide color (P3), True Tone" }
+        ]
+      },
+      "chipset-ram": {
+        "id": "chipset-ram",
+        "title": "Chipset & RAM",
+        "summary": "M4 Pro (12-core or 14-core CPU) with 273 GB/s unified memory bandwidth",
+        "specs": [
+          { "label": "SoC", "value": "Apple M4 Pro (3 nm)" },
+          { "label": "CPU", "value": "12-core (8 perf + 4 eff) or 14-core" },
+          { "label": "GPU", "value": "16-core or 20-core, hardware ray tracing" },
+          { "label": "Memory", "value": "24 GB or 48 GB unified (273 GB/s)" },
+          { "label": "Cooling", "value": "Active dual-fan aluminum chassis" }
+        ]
+      },
+      "camera": {
+        "id": "camera",
+        "title": "Camera",
+        "summary": "12 MP Center Stage camera with Desk View and studio-quality three-mic array",
+        "specs": [
+          { "label": "Webcam", "value": "12 MP Center Stage ultra-wide" },
+          { "label": "Video Capture", "value": "1080p HD with advanced ISP" },
+          { "label": "Features", "value": "Center Stage & Desk View support" },
+          { "label": "Microphones", "value": "3-mic studio array, directional beamforming" },
+          { "label": "Speakers", "value": "6-speaker system with force-cancelling woofers" }
+        ]
+      },
+      "battery": {
+        "id": "battery",
+        "title": "Battery",
+        "summary": "72.4 Wh lithium-polymer battery with fast charging up to 96 W",
+        "specs": [
+          { "label": "Capacity", "value": "72.4 Wh lithium-polymer" },
+          { "label": "Included Adapter", "value": "70 W USB-C (12-core) / 96 W (14-core)" },
+          { "label": "Fast Charge", "value": "50% in ~30 min via 96 W MagSafe 3" },
+          { "label": "Video Streaming", "value": "Up to 22 hours rated" },
+          { "label": "Wireless Web", "value": "Up to 14 hours rated" }
+        ]
+      },
+      "os-storage": {
+        "id": "os-storage",
+        "title": "OS & Storage",
+        "summary": "macOS Sequoia with PCIe NVMe SSD configurations from 512 GB to 4 TB",
+        "specs": [
+          { "label": "Operating System", "value": "macOS Sequoia" },
+          { "label": "Storage Options", "value": "512 GB / 1 TB / 2 TB / 4 TB SSD" },
+          { "label": "User Upgradeable", "value": "No (soldered storage & memory)" },
+          { "label": "Dimensions", "value": "312.6 × 221.2 × 15.5 mm" },
+          { "label": "Weight", "value": "1,600 g (1.60 kg)" }
+        ]
+      },
+      "connectivity": {
+        "id": "connectivity",
+        "title": "Connectivity",
+        "summary": "Three Thunderbolt 5 ports, HDMI 2.1, SDXC slot, and MagSafe 3",
+        "specs": [
+          { "label": "Thunderbolt", "value": "3× Thunderbolt 5 (up to 120 Gbps)" },
+          { "label": "Display / Media", "value": "HDMI 2.1, SDXC card slot, 3.5 mm jack" },
+          { "label": "External Displays", "value": "Up to two 6K @ 60 Hz external displays" },
+          { "label": "Wi-Fi", "value": "Wi-Fi 6E (802.11ax)" },
+          { "label": "Bluetooth", "value": "Bluetooth 5.3" }
+        ]
+      }
+    },
+    "pros": [
+      "Reference-grade 14.2-inch Mini-LED display with 1,000 nits sustained SDR",
+      "Thunderbolt 5, HDMI, and SDXC remove the need for daily dongles",
+      "Full CPU/GPU performance on battery with quiet acoustics"
+    ],
+    "cons": [
+      "No Wi-Fi 7 despite flagship pricing",
+      "RAM and SSD upgrades are expensive and non-upgradeable"
+    ],
+    "affiliateLinks": {
+      "amazonUrl": "https://www.amazon.com/s?k=MacBook+Pro+14+M4+Pro",
+      "flipkartUrl": "https://www.flipkart.com/search?q=MacBook+Pro+14+M4+Pro"
+    },
+    "updatedAt": "2026-12-30"
+  },
+  {
+    "id": "dev-thinkpad-x1-carbon-gen-13",
+    "slug": "lenovo-thinkpad-x1-carbon-gen-13",
+    "name": "ThinkPad X1 Carbon Gen 13",
+    "brand": "Lenovo",
+    "category": "laptop",
+    "releaseDate": "2024-11-15",
+    "startingPriceUsd": 1999,
+    "startingPriceInr": 184990,
+    "featured": false,
+    "tagline": "Sub-1 kg carbon-fiber business ultrabook with Core Ultra Series 2 and 120 Hz OLED.",
+    "overview": "Weighing just 986 g in a 14.37 mm magnesium-carbon chassis, the ThinkPad X1 Carbon Gen 13 Aura Edition sets a benchmark for travel portability without dropping ports. It combines Intel Core Ultra 7 (Series 2) efficiency with a 2.8K anti-glare OLED panel, a customer-replaceable 57 Wh battery, and dual Thunderbolt 4.",
+    "finishName": "Deep Black Carbon",
+    "finishHex": "#1e242c",
+    "dimensions": {
+      "heightMm": 214.75,
+      "widthMm": 312.8,
+      "thicknessMm": 14.37,
+      "weightG": 986
+    },
+    "highlights": {
+      "display": "14.0\" 2.8K OLED, 120 Hz, 400 nits",
+      "chipset-ram": "Intel Core Ultra 7 258V, 32 GB RAM",
+      "camera": "1080p FHD + IR, privacy shutter",
+      "battery": "57 Wh (CRU), 65 W USB-C PD",
+      "os-storage": "Windows 11 Pro, 512 GB – 2 TB SSD",
+      "connectivity": "2× Thunderbolt 4, 2× USB-A, HDMI, Wi-Fi 7"
+    },
+    "sections": {
+      "display": {
+        "id": "display",
+        "title": "Display",
+        "summary": "14.0-inch 2.8K anti-glare OLED with 120 Hz VRR and 100% DCI-P3 coverage",
+        "specs": [
+          { "label": "Size & Type", "value": "14.0 inches, OLED anti-glare / anti-reflective" },
+          { "label": "Resolution", "value": "2880 × 1800 px (16:10, 243 ppi)" },
+          { "label": "Refresh Rate", "value": "Up to 120 Hz VRR" },
+          { "label": "Brightness", "value": "400 nits SDR / 500 nits HDR peak" },
+          { "label": "Color Gamut", "value": "100% DCI-P3, DisplayHDR True Black 500" }
+        ]
+      },
+      "chipset-ram": {
+        "id": "chipset-ram",
+        "title": "Chipset & RAM",
+        "summary": "Intel Lunar Lake Core Ultra 7 258V with on-package 32 GB LPDDR5X memory",
+        "specs": [
+          { "label": "Processor", "value": "Intel Core Ultra 7 258V (8-core, up to 4.8 GHz)" },
+          { "label": "GPU", "value": "Intel Arc 140V integrated" },
+          { "label": "NPU", "value": "Up to 47 TOPS (Copilot+ PC)" },
+          { "label": "Memory", "value": "32 GB LPDDR5X-8533 (on-package)" },
+          { "label": "Chassis Rating", "value": "MIL-STD-810H tested" }
+        ]
+      },
+      "camera": {
+        "id": "camera",
+        "title": "Camera",
+        "summary": "1080p IR webcam with physical privacy shutter and Windows Hello",
+        "specs": [
+          { "label": "Webcam", "value": "1080p FHD + discrete IR sensor" },
+          { "label": "Privacy", "value": "Physical webcam shutter switch" },
+          { "label": "Authentication", "value": "Windows Hello facial + fingerprint reader" },
+          { "label": "Microphones", "value": "Dual 360° far-field mics" },
+          { "label": "Speakers", "value": "2× under-keyboard Dolby Atmos speakers" }
+        ]
+      },
+      "battery": {
+        "id": "battery",
+        "title": "Battery",
+        "summary": "57 Wh customer-replaceable battery with 65 W slim USB-C fast charger",
+        "specs": [
+          { "label": "Capacity", "value": "57 Wh (customer-replaceable unit)" },
+          { "label": "Adapter", "value": "65 W USB-C PD 3.0" },
+          { "label": "Fast Charge", "value": "Rapid Charge (80% in ~60 min)" },
+          { "label": "Serviceability", "value": "Replaceable battery & M.2 SSD" },
+          { "label": "Efficiency", "value": "Full workday endurance on Lunar Lake" }
+        ]
+      },
+      "os-storage": {
+        "id": "os-storage",
+        "title": "OS & Storage",
+        "summary": "Windows 11 Pro with upgradeable PCIe Gen 4 / Gen 5 M.2 SSD",
+        "specs": [
+          { "label": "Operating System", "value": "Windows 11 Pro" },
+          { "label": "Storage Options", "value": "512 GB / 1 TB / 2 TB PCIe NVMe SSD" },
+          { "label": "User Upgradeable", "value": "Yes (single M.2 2280 slot)" },
+          { "label": "Dimensions", "value": "312.8 × 214.75 × 14.37 mm" },
+          { "label": "Weight", "value": "986 g (0.986 kg)" }
+        ]
+      },
+      "connectivity": {
+        "id": "connectivity",
+        "title": "Connectivity",
+        "summary": "Full business I/O including Wi-Fi 7, dual Thunderbolt 4, USB-A, and HDMI 2.1",
+        "specs": [
+          { "label": "Thunderbolt", "value": "2× Thunderbolt 4 (40 Gbps, PD, DP 2.1)" },
+          { "label": "Legacy & Video", "value": "2× USB-A 3.2 Gen 1, HDMI 2.1, 3.5 mm jack" },
+          { "label": "Wi-Fi", "value": "Intel Wi-Fi 7 BE201 (802.11be)" },
+          { "label": "Bluetooth", "value": "Bluetooth 5.4" },
+          { "label": "Input", "value": "Spill-resistant ThinkPad keyboard + TrackPoint" }
+        ]
+      }
+    },
+    "pros": [
+      "Remarkably light 986 g weight without sacrificing USB-A or HDMI",
+      "Customer-replaceable 57 Wh battery and accessible M.2 2280 SSD",
+      "Sharp 120 Hz anti-glare OLED panel with comfortable keyboard travel"
+    ],
+    "cons": [
+      "32 GB on-package memory cannot be upgraded after purchase",
+      "Lunar Lake focuses on efficiency over heavy multi-core rendering"
+    ],
+    "affiliateLinks": {
+      "amazonUrl": "https://www.amazon.com/s?k=ThinkPad+X1+Carbon+Gen+13",
+      "flipkartUrl": "https://www.flipkart.com/search?q=ThinkPad+X1+Carbon+Gen+13"
+    },
+    "updatedAt": "2026-12-30"
+  },
+  {
+    "id": "dev-asus-zephyrus-g14-2025",
+    "slug": "asus-rog-zephyrus-g14-2025",
+    "name": "ROG Zephyrus G14",
+    "brand": "ASUS",
+    "category": "laptop",
+    "releaseDate": "2025-03-10",
+    "startingPriceUsd": 1799,
+    "startingPriceInr": 169990,
+    "featured": false,
+    "tagline": "CNC aluminum 14-inch creator-gaming laptop with 120 Hz OLED and RTX graphics.",
+    "overview": "Built inside a 15.9 mm CNC-milled aluminum chassis weighing 1,500 g, the Zephyrus G14 bridges portable ultrabooks and dedicated GPU workstations. It pairs an AMD Ryzen AI 9 HX processor with NVIDIA RTX 50-series graphics, a calibrated 3K 120 Hz OLED display, and a 73 Wh battery capable of 100 W USB-C charging.",
+    "finishName": "Platinum White",
+    "finishHex": "#d9dde3",
+    "dimensions": {
+      "heightMm": 220.0,
+      "widthMm": 311.0,
+      "thicknessMm": 15.9,
+      "weightG": 1500
+    },
+    "highlights": {
+      "display": "14.0\" 3K OLED, 120 Hz, G-SYNC",
+      "chipset-ram": "Ryzen AI 9 HX + RTX 5070 Ti, 32 GB",
+      "camera": "1080p FHD IR, Windows Hello",
+      "battery": "73 Wh, 200 W barrel / 100 W USB-C",
+      "os-storage": "Windows 11 Home, 1 TB – 2 TB SSD",
+      "connectivity": "USB4, HDMI 2.1, microSD, Wi-Fi 7"
+    },
+    "sections": {
+      "display": {
+        "id": "display",
+        "title": "Display",
+        "summary": "14.0-inch 3K Nebula OLED display with 0.2 ms response time and G-SYNC",
+        "specs": [
+          { "label": "Size & Type", "value": "14.0 inches, ROG Nebula OLED (glossy)" },
+          { "label": "Resolution", "value": "2880 × 1800 px (16:10, 243 ppi)" },
+          { "label": "Refresh Rate", "value": "120 Hz with NVIDIA G-SYNC" },
+          { "label": "Response & Color", "value": "0.2 ms GtG, 100% DCI-P3, Pantone Validated" },
+          { "label": "Peak Brightness", "value": "500 nits HDR peak" }
+        ]
+      },
+      "chipset-ram": {
+        "id": "chipset-ram",
+        "title": "Chipset & RAM",
+        "summary": "AMD Ryzen AI 9 HX paired with dedicated NVIDIA GeForce RTX 5070 Ti GPU",
+        "specs": [
+          { "label": "Processor", "value": "AMD Ryzen AI 9 HX 370 (12-core / 24-thread)" },
+          { "label": "Dedicated GPU", "value": "NVIDIA GeForce RTX 5070 Ti Laptop GPU" },
+          { "label": "Memory", "value": "32 GB LPDDR5X-7500 (soldered)" },
+          { "label": "Cooling", "value": "Tri-fan vapor chamber + liquid metal" },
+          { "label": "MUX Switch", "value": "Yes (NVIDIA Advanced Optimus)" }
+        ]
+      },
+      "camera": {
+        "id": "camera",
+        "title": "Camera",
+        "summary": "1080p IR webcam paired with a six-speaker audio array",
+        "specs": [
+          { "label": "Webcam", "value": "1080p FHD IR camera" },
+          { "label": "Authentication", "value": "Windows Hello facial recognition" },
+          { "label": "Microphones", "value": "3-mic array with AI noise cancellation" },
+          { "label": "Speakers", "value": "6-speaker Dolby Atmos system (dual-force woofers)" },
+          { "label": "Lid Feature", "value": "Slash Lighting LED matrix strip" }
+        ]
+      },
+      "battery": {
+        "id": "battery",
+        "title": "Battery",
+        "summary": "73 Wh battery with dual charging via 200 W slim brick or 100 W USB-C",
+        "specs": [
+          { "label": "Capacity", "value": "73 Wh 4-cell Li-ion" },
+          { "label": "Primary Charger", "value": "200 W rectangular AC adapter" },
+          { "label": "Travel Charging", "value": "Up to 100 W USB-C PD 3.0" },
+          { "label": "Fast Charge", "value": "50% in ~30 min" },
+          { "label": "GPU Power Mode", "value": "Eco mode disables dGPU on battery" }
+        ]
+      },
+      "os-storage": {
+        "id": "os-storage",
+        "title": "OS & Storage",
+        "summary": "Windows 11 Home with user-accessible PCIe 4.0 M.2 NVMe slot",
+        "specs": [
+          { "label": "Operating System", "value": "Windows 11 Home" },
+          { "label": "Storage Options", "value": "1 TB / 2 TB PCIe 4.0 NVMe M.2 SSD" },
+          { "label": "User Upgradeable", "value": "Yes (M.2 2280 SSD slot)" },
+          { "label": "Dimensions", "value": "311.0 × 220.0 × 15.9 mm" },
+          { "label": "Weight", "value": "1,500 g (1.50 kg)" }
+        ]
+      },
+      "connectivity": {
+        "id": "connectivity",
+        "title": "Connectivity",
+        "summary": "USB4, HDMI 2.1 FRL, UHS-II microSD reader, and Wi-Fi 7 wireless",
+        "specs": [
+          { "label": "USB-C", "value": "1× USB4 (40 Gbps, DP 2.1), 1× USB-C 3.2 Gen 2" },
+          { "label": "USB-A & Video", "value": "2× USB-A 3.2 Gen 2, HDMI 2.1 FRL" },
+          { "label": "Card Reader", "value": "microSD (UHS-II)" },
+          { "label": "Wi-Fi", "value": "Wi-Fi 7 (802.11be)" },
+          { "label": "Bluetooth", "value": "Bluetooth 5.4" }
+        ]
+      }
+    },
+    "pros": [
+      "Strong dedicated GPU power in a slim 15.9 mm, 1,500 g aluminum body",
+      "Color-accurate 120 Hz OLED panel with G-SYNC support",
+      "Supports convenient 100 W USB-C PD charging while traveling"
+    ],
+    "cons": [
+      "Memory is soldered; pick 32 GB upfront if running heavy creative workloads",
+      "Glossy OLED glass reflects overhead lighting more than matte panels"
+    ],
+    "affiliateLinks": {
+      "amazonUrl": "https://www.amazon.com/s?k=ASUS+ROG+Zephyrus+G14",
+      "flipkartUrl": "https://www.flipkart.com/search?q=ASUS+ROG+Zephyrus+G14"
+    },
+    "updatedAt": "2026-12-30"
+  }
+]

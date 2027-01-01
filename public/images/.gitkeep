@@ -1,0 +1,2 @@
+# Keep this directory tracked in Git for optional local device images (e.g. /images/sample.webp).
+# Production spec-card uploads are stored in the Supabase Storage `device-images` bucket.
