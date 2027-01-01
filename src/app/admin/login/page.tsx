@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   title: "Owner Login",
 };
 
+export const dynamic = "force-dynamic";
+
 interface AdminLoginPageProps {
   searchParams: Promise<{ error?: string }>;
 }
@@ -25,6 +27,8 @@ export default async function AdminLoginPage({
     redirect("/admin");
   }
 
+  const hasUrl = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim());
+  const hasKey = Boolean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim());
   const supabaseReady = isSupabaseConfigured();
   const adminEmailReady = Boolean(getConfiguredAdminEmail());
   const setupIncomplete = !supabaseReady || !adminEmailReady;
@@ -77,10 +81,10 @@ export default async function AdminLoginPage({
                 </p>
                 <ul className="list-disc pl-4 font-mono text-[11px] space-y-0.5">
                   <li>
-                    NEXT_PUBLIC_SUPABASE_URL {!supabaseReady ? "(missing)" : "✓"}
+                    NEXT_PUBLIC_SUPABASE_URL {hasUrl ? "✓" : "(missing)"}
                   </li>
                   <li>
-                    NEXT_PUBLIC_SUPABASE_ANON_KEY {!supabaseReady ? "(missing)" : "✓"}
+                    NEXT_PUBLIC_SUPABASE_ANON_KEY {hasKey ? "✓" : "(missing)"}
                   </li>
                   <li>
                     ADMIN_EMAIL {!adminEmailReady ? "(missing)" : "✓"}
