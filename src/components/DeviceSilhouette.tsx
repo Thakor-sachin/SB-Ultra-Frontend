@@ -1,4 +1,5 @@
 import { formatDeviceWeight } from "@/lib/device-utils";
+import { DeviceImageCarousel } from "@/components/DeviceImageCarousel";
 import type { Device } from "@/types/device";
 
 interface DeviceSilhouetteProps {
@@ -17,9 +18,32 @@ function hasValidImageUrl(url?: string): url is string {
 }
 
 /**
+ * Returns valid, deduplicated gallery image URLs with the primary `imageUrl` first.
+ */
+export function getDeviceGalleryImages(device: Device): string[] {
+  const candidates = [
+    device.imageUrl,
+    ...(Array.isArray(device.imageUrls) ? device.imageUrls : []),
+  ];
+  const seen = new Set<string>();
+  const images: string[] = [];
+
+  for (const raw of candidates) {
+    if (typeof raw !== "string") continue;
+    const url = raw.trim();
+    if (!hasValidImageUrl(url) || seen.has(url)) continue;
+    seen.add(url);
+    images.push(url);
+  }
+
+  return images;
+}
+
+/**
  * Studio-grade hardware visual frame.
- * Displays the uploaded spec-card image (from Supabase Storage or local URL)
- * when available, and gracefully renders a crisp geometric silhouette otherwise.
+ * - Compact catalog cards always render only the primary image with hover zoom.
+ * - Detail/hero frames render a smooth native CSS Scroll Snap carousel when
+ *   multiple images are present, and the exact single-image frame otherwise.
  */
 export function DeviceSilhouette({
   device,
@@ -27,7 +51,21 @@ export function DeviceSilhouette({
   zoomOnHover = compact,
 }: DeviceSilhouetteProps) {
   const isLaptop = device.category === "laptop";
-  const showImage = hasValidImageUrl(device.imageUrl);
+  const galleryImages = getDeviceGalleryImages(device);
+  const primaryImage = galleryImages[0];
+
+  if (!compact && galleryImages.length > 1) {
+    return (
+      <DeviceImageCarousel
+        images={galleryImages}
+        altBase={`${device.brand} ${device.name}`}
+        finishName={device.finishName}
+        finishHex={device.finishHex}
+        isLaptop={isLaptop}
+      />
+    );
+  }
+
   const hoverZoomClass = zoomOnHover
     ? "transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
     : "";
@@ -45,9 +83,9 @@ export function DeviceSilhouette({
       className={`relative flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-[#e2e8f0] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] ${framePaddingClass}`}
     >
       <div className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center">
-        {showImage ? (
+        {primaryImage ? (
           <img
-            src={device.imageUrl}
+            src={primaryImage}
             alt={`${device.brand} ${device.name}`}
             loading={compact ? "lazy" : "eager"}
             decoding="async"

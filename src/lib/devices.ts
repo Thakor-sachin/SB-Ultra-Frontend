@@ -53,6 +53,7 @@ export interface SupabaseDeviceRow {
   featured: boolean;
   tagline: string;
   image_url: string | null;
+  image_urls?: string[] | null;
   overview: string;
   finish_name: string;
   finish_hex: string;
@@ -79,6 +80,11 @@ export function mapSupabaseRowToDevice(row: SupabaseDeviceRow): Device {
     featured: row.featured,
     tagline: row.tagline,
     imageUrl: row.image_url ?? undefined,
+    imageUrls: Array.isArray(row.image_urls)
+      ? row.image_urls.filter(
+          (url): url is string => typeof url === "string" && url.trim().length > 0
+        )
+      : undefined,
     overview: row.overview,
     finishName: row.finish_name,
     finishHex: row.finish_hex,

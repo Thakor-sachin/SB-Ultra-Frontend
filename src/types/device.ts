@@ -48,6 +48,8 @@ export interface Device {
   tagline: string;
   /** Optional spec-card hero image (Supabase Storage URL or local /images path). */
   imageUrl?: string;
+  /** Optional additional gallery image URLs for the multi-image carousel. */
+  imageUrls?: string[];
   /** Short original editorial overview to avoid thin content & support AdSense eligibility. */
   overview: string;
   /** Accent tint used purely for the studio hardware silhouette card visual. */
