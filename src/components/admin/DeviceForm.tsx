@@ -21,7 +21,7 @@ import {
   uploadDeviceImageAction,
 } from "@/app/admin/actions";
 import { SPEC_CATEGORY_ORDER } from "@/lib/device-utils";
-import { SPEC_CATEGORY_META } from "@/lib/spec-categories";
+import { getSpecCategoryMeta } from "@/lib/spec-categories";
 import {
   AI_DRAFT_STORAGE_KEY,
   type AiExtractedDevice,
@@ -58,32 +58,82 @@ const DEFAULT_HIGHLIGHTS: Record<SpecCategoryId, string> = {
   connectivity: "",
 };
 
-const DEFAULT_UNIT_HINTS: Record<SpecCategoryId, string> = {
-  display: "inches, Hz, nits, px",
-  "chipset-ram": "nm, GHz, GB",
-  camera: "MP, f/, mm, fps",
-  battery: "mAh, Wh, W",
-  "os-storage": "GB, TB, mm, g",
-  connectivity: "Gbps, Wi-Fi, BT, USB-C",
+const UNIT_HINTS_BY_CATEGORY: Record<DeviceCategory, Record<SpecCategoryId, string>> = {
+  smartphone: {
+    display: "inches, Hz, nits, px",
+    "chipset-ram": "nm, GHz, GB",
+    camera: "MP, f/, mm, fps",
+    battery: "mAh, Wh, W",
+    "os-storage": "GB, TB, mm, g",
+    connectivity: "Gbps, Wi-Fi, BT, USB-C",
+  },
+  laptop: {
+    display: "inches, Hz, nits, px",
+    "chipset-ram": "cores, GHz, TOPS",
+    camera: "GB, TB, LPDDR5X, NVMe",
+    battery: "Wh, W, USB-C PD",
+    "os-storage": "Thunderbolt, HDMI, Wi-Fi, BT",
+    connectivity: "OS, mm, kg, chassis",
+  },
 };
 
-const DEFAULT_SPEC_LABELS: Record<SpecCategoryId, string[]> = {
-  display: ["Size & Type", "Resolution", "Refresh Rate", "Peak Brightness", "Protection"],
-  "chipset-ram": ["SoC", "CPU", "GPU", "Memory"],
-  camera: ["Primary", "Ultrawide", "Telephoto", "Front Camera", "Video"],
-  battery: ["Capacity", "Wired Charging", "Wireless Charging"],
-  "os-storage": ["Operating System", "Storage Options", "Expandable Storage"],
-  connectivity: ["Cellular / I/O", "Wi-Fi", "Bluetooth & NFC", "USB Port"],
+const HIGHLIGHT_PLACEHOLDERS_BY_CATEGORY: Record<
+  DeviceCategory,
+  Record<SpecCategoryId, string>
+> = {
+  smartphone: {
+    display: 'e.g. 6.9" LTPO OLED, 120 Hz, 2,000 nits',
+    "chipset-ram": "e.g. Apple A18 Pro (3 nm), 8 GB RAM",
+    camera: "e.g. 48 MP + 48 MP + 12 MP (5x optical)",
+    battery: "e.g. 4,685 mAh, 30 W wired / 25 W MagSafe",
+    "os-storage": "e.g. iOS 18, 256 GB – 1 TB NVMe",
+    connectivity: "e.g. 5G, Wi-Fi 7, BT 5.3, USB-C 10 Gbps",
+  },
+  laptop: {
+    display: 'e.g. 14.2" Liquid Retina XDR, 120 Hz, 1,600 nits',
+    "chipset-ram": "e.g. Apple M4 Pro (14-core CPU / 20-core GPU)",
+    camera: "e.g. 24 GB unified LPDDR5X, 512 GB NVMe SSD",
+    battery: "e.g. 72.4 Wh, 70 W USB-C / MagSafe 3",
+    "os-storage": "e.g. 3× Thunderbolt 5, HDMI 2.1, Wi-Fi 6E, BT 5.3",
+    connectivity: "e.g. macOS Sequoia, aluminum unibody, 1.6 kg",
+  },
 };
 
-function createEmptySections(): Record<SpecCategoryId, SpecSection> {
+const DEFAULT_SPEC_LABELS_BY_CATEGORY: Record<
+  DeviceCategory,
+  Record<SpecCategoryId, string[]>
+> = {
+  smartphone: {
+    display: ["Size & Type", "Resolution", "Refresh Rate", "Peak Brightness", "Protection"],
+    "chipset-ram": ["SoC", "CPU", "GPU", "Memory"],
+    camera: ["Primary", "Ultrawide", "Telephoto", "Front Camera", "Video"],
+    battery: ["Capacity", "Wired Charging", "Wireless Charging"],
+    "os-storage": ["Operating System", "Storage Options", "Expandable Storage"],
+    connectivity: ["Cellular / I/O", "Wi-Fi", "Bluetooth & NFC", "USB Port"],
+  },
+  laptop: {
+    display: ["Size & Type", "Resolution", "Refresh Rate", "Brightness", "Color Gamut"],
+    "chipset-ram": ["Processor", "CPU Cores", "GPU", "NPU / AI Engine"],
+    camera: ["Memory (RAM)", "Storage (SSD)", "Upgradability", "Webcam"],
+    battery: ["Battery Capacity", "Charging Wattage", "Charger Type", "Rated Runtime"],
+    "os-storage": ["Thunderbolt / USB-C", "USB-A / Video Ports", "Wi-Fi", "Bluetooth", "Audio & Card Reader"],
+    connectivity: ["Operating System", "Chassis Material", "Keyboard & Trackpad", "Weight & Profile"],
+  },
+};
+
+function createEmptySections(
+  deviceCategory: DeviceCategory = "smartphone"
+): Record<SpecCategoryId, SpecSection> {
   return SPEC_CATEGORY_ORDER.reduce(
     (acc, id) => {
       acc[id] = {
         id,
-        title: SPEC_CATEGORY_META[id].label,
+        title: getSpecCategoryMeta(id, deviceCategory).label,
         summary: "",
-        specs: DEFAULT_SPEC_LABELS[id].map((label) => ({ label, value: "" })),
+        specs: DEFAULT_SPEC_LABELS_BY_CATEGORY[deviceCategory][id].map((label) => ({
+          label,
+          value: "",
+        })),
       };
       return acc;
     },
@@ -150,7 +200,7 @@ export function DeviceForm({
   const [sections, setSections] = useState<Record<SpecCategoryId, SpecSection>>(
     initialDevice
       ? structuredClone(initialDevice.sections)
-      : createEmptySections()
+      : createEmptySections("smartphone")
   );
 
   const [prosText, setProsText] = useState((initialDevice?.pros ?? []).join("\n"));
@@ -260,6 +310,7 @@ export function DeviceForm({
         )
       );
 
+      const effectiveCategory: DeviceCategory = draft.category ?? category;
       setSections((prev) =>
         SPEC_CATEGORY_ORDER.reduce(
           (acc, id) => {
@@ -273,7 +324,7 @@ export function DeviceForm({
 
             acc[id] = {
               id,
-              title: SPEC_CATEGORY_META[id].label,
+              title: getSpecCategoryMeta(id, effectiveCategory).label,
               summary:
                 incoming.summary ?? (mode === "edit" ? prev[id].summary : ""),
               specs: nextSpecs,
@@ -301,6 +352,7 @@ export function DeviceForm({
       mode,
       brand,
       name,
+      category,
       releaseDate,
       startingPriceUsd,
       startingPriceInr,
@@ -337,6 +389,33 @@ export function DeviceForm({
       // Ignore malformed sessionStorage payload cleanly.
     }
   }, [consumeAiDraft, mode, applyAiDraft]);
+
+  const handleCategoryChange = (nextCategory: DeviceCategory) => {
+    setCategory(nextCategory);
+    setSections((prev) =>
+      SPEC_CATEGORY_ORDER.reduce(
+        (acc, id) => {
+          const current = prev[id];
+          const allValuesEmpty = current.specs.every(
+            (row) => row.value.trim().length === 0
+          );
+          acc[id] = {
+            ...current,
+            title: getSpecCategoryMeta(id, nextCategory).label,
+            specs:
+              mode === "create" && allValuesEmpty
+                ? DEFAULT_SPEC_LABELS_BY_CATEGORY[nextCategory][id].map((label) => ({
+                    label,
+                    value: "",
+                  }))
+                : current.specs,
+          };
+          return acc;
+        },
+        {} as Record<SpecCategoryId, SpecSection>
+      )
+    );
+  };
 
   const handleIdentityChange = (nextBrand: string, nextName: string) => {
     setBrand(nextBrand);
@@ -448,7 +527,7 @@ export function DeviceForm({
 
         acc[id] = {
           id,
-          title: SPEC_CATEGORY_META[id].label,
+          title: getSpecCategoryMeta(id, category).label,
           summary: sections[id].summary.trim(),
           specs: filteredSpecs,
         };
@@ -676,7 +755,9 @@ export function DeviceForm({
             <select
               id="dev-category"
               value={category}
-              onChange={(e) => setCategory(e.target.value as DeviceCategory)}
+              onChange={(e) =>
+                handleCategoryChange(e.target.value as DeviceCategory)
+              }
               className={inputClass}
             >
               <option value="smartphone">Smartphone</option>
@@ -817,7 +898,7 @@ export function DeviceForm({
           </div>
           <div>
             <label htmlFor="dim-g" className={labelClass}>
-              Weight (g)
+              {category === "laptop" ? "Weight (g · shown as kg)" : "Weight (g)"}
             </label>
             <input
               id="dim-g"
@@ -826,7 +907,7 @@ export function DeviceForm({
               min="0"
               value={weightG}
               onChange={(e) => setWeightG(e.target.value)}
-              placeholder="227"
+              placeholder={category === "laptop" ? "1450" : "227"}
               className={`${inputClass} tabular-nums`}
             />
           </div>
@@ -1009,8 +1090,11 @@ export function DeviceForm({
 
         <div className="grid gap-4 md:grid-cols-2">
           {SPEC_CATEGORY_ORDER.map((catId) => {
-            const meta = SPEC_CATEGORY_META[catId];
+            const meta = getSpecCategoryMeta(catId, category);
             const section = sections[catId];
+            const unitHint = UNIT_HINTS_BY_CATEGORY[category][catId];
+            const highlightPlaceholder =
+              HIGHLIGHT_PLACEHOLDERS_BY_CATEGORY[category][catId];
 
             return (
               <div
@@ -1019,13 +1103,17 @@ export function DeviceForm({
               >
                 <div className="flex items-center justify-between gap-2 border-b border-[#f1f5f9] pb-3">
                   <div className="flex items-center gap-2.5">
-                    <SpecCategoryIcon categoryId={catId} size="md" />
+                    <SpecCategoryIcon
+                      categoryId={catId}
+                      deviceCategory={category}
+                      size="md"
+                    />
                     <div>
                       <h3 className="font-display text-base font-bold text-[#0f172a]">
                         {meta.label}
                       </h3>
                       <p className="text-[11px] text-[#64748b]">
-                        Units: {DEFAULT_UNIT_HINTS[catId]}
+                        Units: {unitHint}
                       </p>
                     </div>
                   </div>
@@ -1033,7 +1121,7 @@ export function DeviceForm({
 
                 <div>
                   <label htmlFor={`hl-${catId}`} className={labelClass}>
-                    Hero Card Highlight Line *
+                    {meta.label} Highlight *
                   </label>
                   <input
                     id={`hl-${catId}`}
@@ -1042,7 +1130,7 @@ export function DeviceForm({
                     onChange={(e) =>
                       setHighlights((prev) => ({ ...prev, [catId]: e.target.value }))
                     }
-                    placeholder={`Short ${meta.shortLabel.toLowerCase()} summary shown on hero card`}
+                    placeholder={highlightPlaceholder}
                     className={inputClass}
                   />
                 </div>

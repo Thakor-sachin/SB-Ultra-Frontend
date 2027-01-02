@@ -37,8 +37,23 @@ CRITICAL RULES:
 4. For releaseDate, ONLY output YYYY-MM-DD when an exact year, month, and day are stated. If only a month/year or year is stated, return null.
 5. For finishHex, ONLY output a #RRGGBB hex code if the exact hex code appears in the input text; otherwise return null.
 6. Set featured to false always.
-7. Use consistent global metric/standard units where stated: mm, g, mAh, Wh, inches, W, MP, Hz, nits, GB, TB.
-8. Keep tagline, overview, pros, and cons crisp, objective, and grounded strictly in facts present in the input text. Do not invent reviewers' opinions, hype, or unstated comparisons.`;
+7. Use consistent global metric/standard units where stated: mm, g (smartphones), kg (laptops in text/spec rows), mAh (smartphones), Wh (laptops), inches, W, MP, Hz, nits, GB, TB. For dimensions.weightG, always store the numeric value in grams (if a laptop weight is explicitly stated in kg, e.g. 1.45 kg, convert strictly to 1450 grams).
+8. CATEGORY-AWARE FIELD MAPPING:
+   - When category is "smartphone":
+     * display -> Display (size, panel, resolution, refresh rate, brightness, protection)
+     * chipset-ram -> Chipset & RAM (SoC, CPU, GPU, RAM)
+     * camera -> Camera (rear/front cameras, video)
+     * battery -> Battery (mAh capacity, wired/wireless charging W)
+     * os-storage -> OS & Storage (OS, storage options)
+     * connectivity -> Connectivity (5G, Wi-Fi, Bluetooth, NFC, USB)
+   - When category is "laptop":
+     * display -> Display (size, panel, resolution, refresh rate, brightness, color gamut)
+     * chipset-ram -> Processor & GPU (CPU model/cores + integrated or dedicated GPU + NPU if stated)
+     * camera -> RAM & Storage (memory type/capacity + SSD capacity/interface; include webcam row if stated)
+     * battery -> Battery & Charging (capacity in Wh + charger wattage in W + rated runtime if stated)
+     * os-storage -> Ports & Connectivity (USB-C/Thunderbolt, USB-A, HDMI, SD slot, audio jack, Wi-Fi, Bluetooth)
+     * connectivity -> OS & Build (operating system, chassis material, keyboard/trackpad, weight in kg, profile in mm)
+9. Keep tagline, overview, pros, and cons crisp, objective, and grounded strictly in facts present in the input text. Do not invent reviewers' opinions, hype, or unstated comparisons.`;
 
 function jsonResponse(body: unknown, status: number) {
   return NextResponse.json(body, { status, headers: RESPONSE_HEADERS });

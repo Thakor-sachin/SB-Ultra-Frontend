@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { SPEC_CATEGORY_IDS, slugifyDeviceName } from "@/lib/validation/device";
-import type { SpecCategoryId } from "@/types/device";
+import type { DeviceCategory, SpecCategoryId } from "@/types/device";
 
 export const AI_DRAFT_STORAGE_KEY = "sb-ultra-ai-device-draft";
 
@@ -12,6 +12,24 @@ export const AI_SECTION_TITLES: Record<SpecCategoryId, string> = {
   "os-storage": "OS & Storage",
   connectivity: "Connectivity",
 };
+
+export const LAPTOP_AI_SECTION_TITLES: Record<SpecCategoryId, string> = {
+  display: "Display",
+  "chipset-ram": "Processor & GPU",
+  camera: "RAM & Storage",
+  battery: "Battery & Charging",
+  "os-storage": "Ports & Connectivity",
+  connectivity: "OS & Build",
+};
+
+export function getAiSectionTitle(
+  id: SpecCategoryId,
+  category?: DeviceCategory | null
+): string {
+  return category === "laptop"
+    ? LAPTOP_AI_SECTION_TITLES[id]
+    : AI_SECTION_TITLES[id];
+}
 
 export const aiDeviceRequestSchema = z.object({
   rawText: z
@@ -146,7 +164,7 @@ export function normalizeAiExtractedDevice(
       const section = raw.sections[id];
       acc[id] = {
         id,
-        title: AI_SECTION_TITLES[id],
+        title: getAiSectionTitle(id, raw.category),
         summary: section.summary,
         specs: section.specs
           .map((row) => ({
@@ -202,7 +220,7 @@ export function getMissingDeviceFields(draft: AiExtractedDevice): string[] {
   if (draft.dimensions.weightG === null) missing.push("Weight (g)");
 
   for (const id of SPEC_CATEGORY_IDS) {
-    const label = AI_SECTION_TITLES[id];
+    const label = getAiSectionTitle(id, draft.category);
     if (!draft.highlights[id]) {
       missing.push(`${label} Highlight`);
     }
@@ -231,17 +249,20 @@ const nullableNumberSchema = (description: string) => ({
   description,
 });
 
-const specSectionJsonSchema = (id: SpecCategoryId, label: string) => ({
+const specSectionJsonSchema = (id: SpecCategoryId, descriptionLabel: string) => ({
   type: "object",
   properties: {
     id: { type: "string", enum: [id] },
-    title: { type: "string", enum: [label] },
+    title: {
+      type: "string",
+      description: `Category title matching ${descriptionLabel}.`,
+    },
     summary: nullableStringSchema(
-      `One-line factual summary of stated ${label} specs, or null if no ${label} specs were stated.`
+      `One-line factual summary of stated ${descriptionLabel} specs, or null if none were stated.`
     ),
     specs: {
       type: "array",
-      description: `Only ${label} specs explicitly stated in the input. Empty array if none stated.`,
+      description: `Only ${descriptionLabel} specs explicitly stated in the input. Empty array if none stated.`,
       items: {
         type: "object",
         properties: {
@@ -249,7 +270,7 @@ const specSectionJsonSchema = (id: SpecCategoryId, label: string) => ({
           value: {
             type: "string",
             description:
-              "Exact stated value using metric/standard units (mm, g, mAh, Wh, inches, W, MP, Hz, nits, GB, TB).",
+              "Exact stated value using metric/standard units (mm, g, kg for laptops, mAh, Wh for laptops, inches, W, MP, Hz, nits, GB, TB).",
           },
         },
         required: ["label", "value"],
@@ -312,7 +333,9 @@ export const GEMINI_DEVICE_JSON_SCHEMA = {
         heightMm: nullableNumberSchema("Height in mm if stated, else null."),
         widthMm: nullableNumberSchema("Width in mm if stated, else null."),
         thicknessMm: nullableNumberSchema("Thickness/depth in mm if stated, else null."),
-        weightG: nullableNumberSchema("Weight in grams if stated, else null."),
+        weightG: nullableNumberSchema(
+          "Weight in grams if stated (if laptop weight is explicitly stated in kg, convert accurately: 1 kg = 1000 g), else null."
+        ),
       },
       required: ["heightMm", "widthMm", "thicknessMm", "weightG"],
       additionalProperties: false,
@@ -321,22 +344,22 @@ export const GEMINI_DEVICE_JSON_SCHEMA = {
       type: "object",
       properties: {
         display: nullableStringSchema(
-          "Short Display highlight line strictly from stated specs, or null if unstated."
+          "Short Display highlight (size, panel, resolution, refresh rate, brightness) strictly from stated specs, or null."
         ),
         "chipset-ram": nullableStringSchema(
-          "Short Chipset & RAM highlight line strictly from stated specs, or null if unstated."
+          "Smartphones: Chipset & RAM highlight. Laptops: Processor & GPU highlight (CPU + integrated/dedicated graphics). Strictly from stated specs, or null."
         ),
         camera: nullableStringSchema(
-          "Short Camera highlight line strictly from stated specs, or null if unstated."
+          "Smartphones: Camera highlight. Laptops: RAM & Storage highlight (memory type/capacity + SSD capacity). Strictly from stated specs, or null."
         ),
         battery: nullableStringSchema(
-          "Short Battery highlight line strictly from stated specs, or null if unstated."
+          "Smartphones: Battery (mAh, W). Laptops: Battery & Charging (Wh + charger wattage). Strictly from stated specs, or null."
         ),
         "os-storage": nullableStringSchema(
-          "Short OS & Storage highlight line strictly from stated specs, or null if unstated."
+          "Smartphones: OS & Storage. Laptops: Ports & Connectivity (USB-C/Thunderbolt, HDMI, Wi-Fi, Bluetooth). Strictly from stated specs, or null."
         ),
         connectivity: nullableStringSchema(
-          "Short Connectivity highlight line strictly from stated specs, or null if unstated."
+          "Smartphones: Connectivity. Laptops: OS & Build (operating system + chassis/weight in kg). Strictly from stated specs, or null."
         ),
       },
       required: [
@@ -353,11 +376,26 @@ export const GEMINI_DEVICE_JSON_SCHEMA = {
       type: "object",
       properties: {
         display: specSectionJsonSchema("display", "Display"),
-        "chipset-ram": specSectionJsonSchema("chipset-ram", "Chipset & RAM"),
-        camera: specSectionJsonSchema("camera", "Camera"),
-        battery: specSectionJsonSchema("battery", "Battery"),
-        "os-storage": specSectionJsonSchema("os-storage", "OS & Storage"),
-        connectivity: specSectionJsonSchema("connectivity", "Connectivity"),
+        "chipset-ram": specSectionJsonSchema(
+          "chipset-ram",
+          "Chipset & RAM (smartphones) / Processor & GPU (laptops)"
+        ),
+        camera: specSectionJsonSchema(
+          "camera",
+          "Camera (smartphones) / RAM & Storage (laptops)"
+        ),
+        battery: specSectionJsonSchema(
+          "battery",
+          "Battery (smartphones, mAh/W) / Battery & Charging (laptops, Wh/W)"
+        ),
+        "os-storage": specSectionJsonSchema(
+          "os-storage",
+          "OS & Storage (smartphones) / Ports & Connectivity (laptops)"
+        ),
+        connectivity: specSectionJsonSchema(
+          "connectivity",
+          "Connectivity (smartphones) / OS & Build (laptops, with kg weight)"
+        ),
       },
       required: [
         "display",

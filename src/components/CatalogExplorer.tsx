@@ -148,24 +148,49 @@ export function CatalogExplorer({ devices }: CatalogExplorerProps) {
                   </p>
 
                   <dl className="mt-3 space-y-1.5 border-t border-[#f1f5f9] pt-3 text-xs">
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-[#64748b]">Display</dt>
-                      <dd className="truncate font-medium text-[#0f172a] tabular-nums">
-                        {device.highlights.display}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-[#64748b]">Chip</dt>
-                      <dd className="truncate font-medium text-[#0f172a] tabular-nums">
-                        {device.highlights["chipset-ram"]}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-[#64748b]">Battery</dt>
-                      <dd className="truncate font-medium text-[#0f172a] tabular-nums">
-                        {device.highlights.battery}
-                      </dd>
-                    </div>
+                    {device.category === "laptop" ? (
+                      <>
+                        <div className="flex justify-between gap-2">
+                          <dt className="shrink-0 text-[#64748b]">Display</dt>
+                          <dd className="truncate font-medium text-[#0f172a] tabular-nums">
+                            {device.highlights.display}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="shrink-0 text-[#64748b]">Processor &amp; GPU</dt>
+                          <dd className="truncate font-medium text-[#0f172a] tabular-nums">
+                            {device.highlights["chipset-ram"]}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="shrink-0 text-[#64748b]">RAM &amp; Storage</dt>
+                          <dd className="truncate font-medium text-[#0f172a] tabular-nums">
+                            {device.highlights.camera}
+                          </dd>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex justify-between gap-2">
+                          <dt className="shrink-0 text-[#64748b]">Display</dt>
+                          <dd className="truncate font-medium text-[#0f172a] tabular-nums">
+                            {device.highlights.display}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="shrink-0 text-[#64748b]">Chip</dt>
+                          <dd className="truncate font-medium text-[#0f172a] tabular-nums">
+                            {device.highlights["chipset-ram"]}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="shrink-0 text-[#64748b]">Battery</dt>
+                          <dd className="truncate font-medium text-[#0f172a] tabular-nums">
+                            {device.highlights.battery}
+                          </dd>
+                        </div>
+                      </>
+                    )}
                   </dl>
 
                   <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-[#2563eb]">

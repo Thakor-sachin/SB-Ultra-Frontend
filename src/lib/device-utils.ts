@@ -1,4 +1,4 @@
-import type { Device, SpecCategoryId } from "@/types/device";
+import type { Device, DeviceCategory, SpecCategoryId } from "@/types/device";
 
 export const SPEC_CATEGORY_ORDER: SpecCategoryId[] = [
   "display",
@@ -9,9 +9,39 @@ export const SPEC_CATEGORY_ORDER: SpecCategoryId[] = [
   "connectivity",
 ];
 
+/**
+ * Formats device weight cleanly:
+ * - Smartphones always display in grams (e.g. "227 g").
+ * - Laptops >= 1000 g display in kilograms (e.g. "1.45 kg").
+ * - String inputs that already include "kg" are preserved as entered.
+ */
+export function formatDeviceWeight(
+  weight: number | string,
+  category: DeviceCategory = "smartphone"
+): string {
+  if (typeof weight === "string") {
+    const trimmed = weight.trim();
+    if (!trimmed) return "—";
+    if (/\bkg\b/i.test(trimmed)) return trimmed;
+    const numeric = Number(trimmed.replace(/[^\d.]/g, ""));
+    if (!Number.isFinite(numeric)) return trimmed;
+    return formatDeviceWeight(numeric, category);
+  }
+
+  if (!Number.isFinite(weight)) return "—";
+  if (category === "laptop" && weight >= 1000) {
+    const kg = Number((weight / 1000).toFixed(2));
+    return `${kg} kg`;
+  }
+  return `${weight.toLocaleString("en-US")} g`;
+}
+
 export function formatDimensionsSummary(device: Device): string {
   const { heightMm, widthMm, thicknessMm, weightG } = device.dimensions;
-  return `${heightMm} × ${widthMm} × ${thicknessMm} mm · ${weightG.toLocaleString("en-US")} g`;
+  return `${heightMm} × ${widthMm} × ${thicknessMm} mm · ${formatDeviceWeight(
+    weightG,
+    device.category
+  )}`;
 }
 
 export function formatUsdPrice(amount: number): string {

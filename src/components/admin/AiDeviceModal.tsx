@@ -10,8 +10,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { SPEC_CATEGORY_ORDER } from "@/lib/device-utils";
-import { SPEC_CATEGORY_META } from "@/lib/spec-categories";
+import { SPEC_CATEGORY_ORDER, formatDeviceWeight } from "@/lib/device-utils";
+import { getSpecCategoryMeta } from "@/lib/spec-categories";
 import {
   countExtractedSpecs,
   type AiDeviceApiResponse,
@@ -306,7 +306,10 @@ export function AiDeviceModal({
                         ? `${result.draft.dimensions.thicknessMm} mm T`
                         : null,
                       result.draft.dimensions.weightG !== null
-                        ? `${result.draft.dimensions.weightG} g`
+                        ? formatDeviceWeight(
+                            result.draft.dimensions.weightG,
+                            result.draft.category ?? "smartphone"
+                          )
                         : null,
                     ]
                       .filter(Boolean)
@@ -319,7 +322,10 @@ export function AiDeviceModal({
               <div className="flex flex-wrap gap-1.5">
                 {SPEC_CATEGORY_ORDER.map((catId) => {
                   const count = result.draft.sections[catId].specs.length;
-                  const meta = SPEC_CATEGORY_META[catId];
+                  const meta = getSpecCategoryMeta(
+                    catId,
+                    result.draft.category ?? "smartphone"
+                  );
                   return (
                     <span
                       key={catId}

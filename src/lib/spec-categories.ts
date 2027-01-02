@@ -3,11 +3,14 @@ import {
   Camera,
   Cpu,
   HardDrive,
+  Laptop,
+  MemoryStick,
   Monitor,
+  Usb,
   Wifi,
   type LucideIcon,
 } from "lucide-react";
-import type { SpecCategoryId } from "@/types/device";
+import type { DeviceCategory, SpecCategoryId } from "@/types/device";
 
 export interface SpecCategoryMeta {
   id: SpecCategoryId;
@@ -76,3 +79,55 @@ export const SPEC_CATEGORY_META: Record<SpecCategoryId, SpecCategoryMeta> = {
     ringAccentClass: "border-cyan-300",
   },
 };
+
+export const LAPTOP_SPEC_CATEGORY_META: Record<SpecCategoryId, SpecCategoryMeta> = {
+  display: {
+    ...SPEC_CATEGORY_META.display,
+    label: "Display",
+    shortLabel: "Display",
+    icon: Monitor,
+  },
+  "chipset-ram": {
+    ...SPEC_CATEGORY_META["chipset-ram"],
+    label: "Processor & GPU",
+    shortLabel: "Processor",
+    icon: Cpu,
+  },
+  camera: {
+    ...SPEC_CATEGORY_META.camera,
+    label: "RAM & Storage",
+    shortLabel: "RAM & Storage",
+    icon: MemoryStick,
+  },
+  battery: {
+    ...SPEC_CATEGORY_META.battery,
+    label: "Battery & Charging",
+    shortLabel: "Battery",
+    icon: BatteryCharging,
+  },
+  "os-storage": {
+    ...SPEC_CATEGORY_META["os-storage"],
+    label: "Ports & Connectivity",
+    shortLabel: "Ports & I/O",
+    icon: Usb,
+  },
+  connectivity: {
+    ...SPEC_CATEGORY_META.connectivity,
+    label: "OS & Build",
+    shortLabel: "OS & Build",
+    icon: Laptop,
+  },
+};
+
+/**
+ * Returns category-aware labels and icons for each of the 6 core spec slots,
+ * keeping existing SpecCategoryId keys intact across the database and JSON.
+ */
+export function getSpecCategoryMeta(
+  categoryId: SpecCategoryId,
+  deviceCategory: DeviceCategory = "smartphone"
+): SpecCategoryMeta {
+  return deviceCategory === "laptop"
+    ? LAPTOP_SPEC_CATEGORY_META[categoryId]
+    : SPEC_CATEGORY_META[categoryId];
+}

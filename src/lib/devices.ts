@@ -18,6 +18,7 @@ import type {
 import {
   SPEC_CATEGORY_ORDER,
   formatDevicePrice,
+  formatDeviceWeight,
   formatDimensionsSummary,
   formatInrPrice,
   formatUsdPrice,
@@ -27,6 +28,7 @@ import {
 export {
   SPEC_CATEGORY_ORDER,
   formatDevicePrice,
+  formatDeviceWeight,
   formatDimensionsSummary,
   formatInrPrice,
   formatUsdPrice,

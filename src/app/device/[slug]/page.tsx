@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check, ChevronRight, Minus } from "lucide-react";
 import {
+  formatDeviceWeight,
   formatDimensionsSummary,
   getAllDeviceSlugs,
   getDeviceBySlug,
@@ -39,7 +40,7 @@ export async function generateMetadata({
   }
 
   const title = `${device.brand} ${device.name} Specs — Display, Chipset, Battery & Price`;
-  const description = `${device.brand} ${device.name} full hardware specifications: ${device.highlights.display}, ${device.highlights["chipset-ram"]}, ${device.highlights.battery}, ${device.dimensions.thicknessMm} mm, ${device.dimensions.weightG} g.`;
+  const description = `${device.brand} ${device.name} full hardware specifications: ${device.highlights.display}, ${device.highlights["chipset-ram"]}, ${device.highlights.battery}, ${device.dimensions.thicknessMm} mm, ${formatDeviceWeight(device.dimensions.weightG, device.category)}.`;
   const canonicalUrl = `/device/${device.slug}`;
 
   return {

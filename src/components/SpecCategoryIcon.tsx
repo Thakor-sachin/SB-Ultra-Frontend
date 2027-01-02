@@ -1,16 +1,18 @@
-import { SPEC_CATEGORY_META } from "@/lib/spec-categories";
-import type { SpecCategoryId } from "@/types/device";
+import { getSpecCategoryMeta } from "@/lib/spec-categories";
+import type { DeviceCategory, SpecCategoryId } from "@/types/device";
 
 interface SpecCategoryIconProps {
   categoryId: SpecCategoryId;
+  deviceCategory?: DeviceCategory;
   size?: "sm" | "md" | "lg";
 }
 
 export function SpecCategoryIcon({
   categoryId,
+  deviceCategory = "smartphone",
   size = "md",
 }: SpecCategoryIconProps) {
-  const meta = SPEC_CATEGORY_META[categoryId];
+  const meta = getSpecCategoryMeta(categoryId, deviceCategory);
   const Icon = meta.icon;
 
   const containerSize = {

@@ -3,8 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDownRight, ArrowRight, Ruler, Scale } from "lucide-react";
-import { SPEC_CATEGORY_ORDER, getDevicePriceParts } from "@/lib/device-utils";
-import { SPEC_CATEGORY_META } from "@/lib/spec-categories";
+import {
+  SPEC_CATEGORY_ORDER,
+  formatDeviceWeight,
+  getDevicePriceParts,
+} from "@/lib/device-utils";
+import { getSpecCategoryMeta } from "@/lib/spec-categories";
 import { DeviceSilhouette } from "@/components/DeviceSilhouette";
 import { SpecCategoryIcon } from "@/components/SpecCategoryIcon";
 import type { Device, SpecCategoryId } from "@/types/device";
@@ -103,7 +107,7 @@ export function SpecCardExperience({
       if (opId !== scrollOpIdRef.current) return;
 
       setHighlightedId(categoryId);
-      const sectionTitle = SPEC_CATEGORY_META[categoryId].label;
+      const sectionTitle = getSpecCategoryMeta(categoryId, device.category).label;
       setAnnouncement(`Jumped to ${sectionTitle} specifications for ${device.name}.`);
 
       const headingEl = sectionEl.querySelector<HTMLElement>("h3");
@@ -115,7 +119,7 @@ export function SpecCardExperience({
         }
       }, 2400);
     },
-    [device.name]
+    [device.name, device.category]
   );
 
   const price = getDevicePriceParts(
@@ -191,7 +195,7 @@ export function SpecCardExperience({
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Scale className="h-3.5 w-3.5 text-[#64748b]" aria-hidden="true" />
-                  {device.dimensions.weightG.toLocaleString("en-US")} g
+                  {formatDeviceWeight(device.dimensions.weightG, device.category)}
                 </span>
               </div>
             </div>
@@ -205,7 +209,7 @@ export function SpecCardExperience({
               </div>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {SPEC_CATEGORY_ORDER.map((categoryId) => {
-                  const meta = SPEC_CATEGORY_META[categoryId];
+                  const meta = getSpecCategoryMeta(categoryId, device.category);
                   return (
                     <a
                       key={categoryId}
@@ -213,7 +217,11 @@ export function SpecCardExperience({
                       onClick={(e) => handleSpecClick(e, categoryId)}
                       className="group flex items-center gap-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-3 transition-colors hover:border-[#2563eb]/50 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb]"
                     >
-                      <SpecCategoryIcon categoryId={categoryId} size="md" />
+                      <SpecCategoryIcon
+                        categoryId={categoryId}
+                        deviceCategory={device.category}
+                        size="md"
+                      />
                       <div className="min-w-0 flex-1">
                         <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
                           {meta.label}
@@ -272,6 +280,7 @@ export function SpecCardExperience({
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {SPEC_CATEGORY_ORDER.map((categoryId) => {
             const section = device.sections[categoryId];
+            const meta = getSpecCategoryMeta(categoryId, device.category);
             const isHighlighted = highlightedId === categoryId;
 
             return (
@@ -285,13 +294,17 @@ export function SpecCardExperience({
                 }`}
               >
                 <div className="flex items-start gap-3 border-b border-[#e2e8f0] pb-4">
-                  <SpecCategoryIcon categoryId={categoryId} size="lg" />
+                  <SpecCategoryIcon
+                    categoryId={categoryId}
+                    deviceCategory={device.category}
+                    size="lg"
+                  />
                   <div className="min-w-0">
                     <h3
                       tabIndex={-1}
                       className="font-display text-lg font-bold text-[#0f172a] focus:outline-none"
                     >
-                      {section.title}
+                      {meta.label}
                     </h3>
                     <p className="mt-0.5 text-xs leading-relaxed text-[#64748b]">
                       {section.summary}

@@ -1,3 +1,4 @@
+import { formatDeviceWeight } from "@/lib/device-utils";
 import type { Device } from "@/types/device";
 
 interface DeviceSilhouetteProps {
@@ -31,13 +32,17 @@ export function DeviceSilhouette({
     ? "transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
     : "";
 
+  const framePaddingClass = compact
+    ? isLaptop
+      ? "aspect-[4/3] px-2 py-3 sm:px-2.5 sm:py-3.5"
+      : "aspect-[4/3] p-3 sm:p-4"
+    : isLaptop
+    ? "h-[280px] gap-3 px-3 py-4 sm:h-[320px] sm:px-4 sm:py-5 lg:h-full lg:min-h-[360px]"
+    : "h-[300px] gap-3 p-4 sm:h-[340px] sm:p-6 lg:h-full lg:min-h-[360px]";
+
   return (
     <div
-      className={`relative flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-[#e2e8f0] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] ${
-        compact
-          ? "aspect-[4/3] p-3 sm:p-4"
-          : "h-[300px] gap-3 p-4 sm:h-[340px] sm:p-6 lg:h-full lg:min-h-[360px]"
-      }`}
+      className={`relative flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-[#e2e8f0] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] ${framePaddingClass}`}
     >
       <div className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center">
         {showImage ? (
@@ -60,7 +65,7 @@ export function DeviceSilhouette({
               <svg
                 viewBox="0 0 280 180"
                 className={`relative z-10 max-h-full w-full object-contain ${hoverZoomClass} ${
-                  compact ? "max-w-[200px]" : "max-w-[270px]"
+                  compact ? "max-w-[240px]" : "max-w-[320px]"
                 }`}
                 role="img"
                 aria-label={`${device.brand} ${device.name} studio silhouette`}
@@ -104,7 +109,7 @@ export function DeviceSilhouette({
                   fontWeight="500"
                   fontFamily="Inter, system-ui, sans-serif"
                 >
-                  {device.dimensions.thicknessMm} mm · {device.dimensions.weightG} g
+                  {device.dimensions.thicknessMm} mm · {formatDeviceWeight(device.dimensions.weightG, device.category)}
                 </text>
                 <path
                   d="M16 144 H264 L256 156 C255 157.5 253 158 251 158 H29 C27 158 25 157.5 24 156 Z"
