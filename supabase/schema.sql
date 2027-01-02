@@ -39,6 +39,7 @@ create table if not exists public.devices (
   featured boolean not null default false,
   tagline text not null default '',
   image_url text,
+  image_urls text[] not null default '{}',
   overview text not null default '',
   finish_name text not null default 'Matte Black',
   finish_hex text not null default '#1e293b' check (finish_hex ~ '^#[0-9a-fA-F]{6}$'),
@@ -53,6 +54,7 @@ create table if not exists public.devices (
 );
 
 create index if not exists idx_devices_slug on public.devices (slug);
+alter table public.devices add column if not exists image_urls text[] not null default '{}';
 create index if not exists idx_devices_category on public.devices (category);
 create index if not exists idx_devices_brand on public.devices (brand);
 create index if not exists idx_devices_featured on public.devices (featured) where featured = true;

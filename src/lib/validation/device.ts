@@ -69,6 +69,22 @@ export const devicePayloadSchema = z.object({
   imageUrl: safeUrlSchema
     .optional()
     .transform((v) => (v && v.length > 0 ? v : undefined)),
+  imageUrls: z
+    .array(safeUrlSchema)
+    .max(20, "Maximum of 20 gallery images")
+    .optional()
+    .default([])
+    .transform((urls) => {
+      const seen = new Set<string>();
+      const cleaned: string[] = [];
+      for (const raw of urls) {
+        const trimmed = raw.trim();
+        if (!trimmed || seen.has(trimmed)) continue;
+        seen.add(trimmed);
+        cleaned.push(trimmed);
+      }
+      return cleaned;
+    }),
   overview: z
     .string()
     .trim()

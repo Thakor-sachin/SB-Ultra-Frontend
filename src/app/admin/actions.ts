@@ -28,6 +28,22 @@ const MIME_TO_EXT: Record<string, string> = {
 };
 
 function payloadToRow(payload: ValidatedDevicePayload) {
+  const primaryImageUrl = payload.imageUrl ?? null;
+  const seenImages = new Set<string>(primaryImageUrl ? [primaryImageUrl] : []);
+  const extraImageUrls = (payload.imageUrls ?? []).filter((raw) => {
+    const url = raw.trim();
+    if (!url || seenImages.has(url)) return false;
+    if (
+      !url.startsWith("https://") &&
+      !url.startsWith("http://") &&
+      !url.startsWith("/")
+    ) {
+      return false;
+    }
+    seenImages.add(url);
+    return true;
+  });
+
   return {
     slug: payload.slug,
     name: payload.name,
@@ -39,7 +55,8 @@ function payloadToRow(payload: ValidatedDevicePayload) {
     starting_price_inr: payload.startingPriceInr ?? null,
     featured: payload.featured,
     tagline: payload.tagline,
-    image_url: payload.imageUrl ?? null,
+    image_url: primaryImageUrl,
+    image_urls: extraImageUrls,
     overview: payload.overview,
     finish_name: payload.finishName,
     finish_hex: payload.finishHex,
