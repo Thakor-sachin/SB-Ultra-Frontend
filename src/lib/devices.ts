@@ -23,6 +23,7 @@ import {
   formatInrPrice,
   formatUsdPrice,
   getDevicePriceParts,
+  getRegionVariantMeta,
 } from "@/lib/device-utils";
 
 export {
@@ -33,6 +34,7 @@ export {
   formatInrPrice,
   formatUsdPrice,
   getDevicePriceParts,
+  getRegionVariantMeta,
 };
 
 /** Shared Next.js cache tag invalidated on every Admin create/update/delete. */
@@ -50,6 +52,8 @@ export interface SupabaseDeviceRow {
   release_date: string;
   starting_price_usd: number;
   starting_price_inr: number | null;
+  region_variant?: string | null;
+  sku_note?: string | null;
   featured: boolean;
   tagline: string;
   image_url: string | null;
@@ -77,6 +81,8 @@ export function mapSupabaseRowToDevice(row: SupabaseDeviceRow): Device {
     releaseDate: row.release_date,
     startingPriceUsd: row.starting_price_usd,
     startingPriceInr: row.starting_price_inr ?? undefined,
+    region_variant: row.region_variant?.trim() || "India",
+    sku_note: row.sku_note?.trim() || null,
     featured: row.featured,
     tagline: row.tagline,
     imageUrl: row.image_url ?? undefined,

@@ -174,6 +174,10 @@ export function DeviceForm({
   const [startingPriceInr, setStartingPriceInr] = useState(
     initialDevice?.startingPriceInr?.toString() ?? ""
   );
+  const [regionVariant, setRegionVariant] = useState<string>(
+    initialDevice?.region_variant?.trim() || "India"
+  );
+  const [skuNote, setSkuNote] = useState(initialDevice?.sku_note ?? "");
   const [featured, setFeatured] = useState(initialDevice?.featured ?? false);
   const [tagline, setTagline] = useState(initialDevice?.tagline ?? "");
   const [overview, setOverview] = useState(initialDevice?.overview ?? "");
@@ -684,6 +688,8 @@ export function DeviceForm({
       startingPriceInr: startingPriceInr.trim()
         ? Number(startingPriceInr)
         : "",
+      region_variant: regionVariant.trim() || "India",
+      sku_note: skuNote.trim() || null,
       featured,
       tagline: tagline.trim(),
       imageUrl: imageUrl.trim(),
@@ -994,6 +1000,36 @@ export function DeviceForm({
               onChange={(e) => setStartingPriceInr(e.target.value)}
               placeholder="144900"
               className={`${inputClass} tabular-nums`}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="dev-region-variant" className={labelClass}>
+              Region / Variant
+            </label>
+            <select
+              id="dev-region-variant"
+              value={regionVariant}
+              onChange={(e) => setRegionVariant(e.target.value)}
+              className={inputClass}
+            >
+              <option value="India">India Variant</option>
+              <option value="Global">Global Variant</option>
+              <option value="SKU Varies">SKU Varies (India / Global)</option>
+            </select>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label htmlFor="dev-sku-note" className={labelClass}>
+              SKU / Regional Difference Note (optional)
+            </label>
+            <input
+              id="dev-sku-note"
+              value={skuNote}
+              maxLength={280}
+              onChange={(e) => setSkuNote(e.target.value)}
+              placeholder="e.g., India model has 16GB RAM; global SKU also offers 32GB"
+              className={inputClass}
             />
           </div>
         </div>

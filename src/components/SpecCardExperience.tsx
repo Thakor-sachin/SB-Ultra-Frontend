@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, Ruler, Scale } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Info, Ruler, Scale } from "lucide-react";
 import {
   SPEC_CATEGORY_ORDER,
   formatDeviceWeight,
   getDevicePriceParts,
+  getRegionVariantMeta,
 } from "@/lib/device-utils";
 import { getSpecCategoryMeta } from "@/lib/spec-categories";
 import { DeviceSilhouette } from "@/components/DeviceSilhouette";
@@ -126,6 +127,8 @@ export function SpecCardExperience({
     device.startingPriceInr,
     device.startingPriceUsd
   );
+  const variantMeta = getRegionVariantMeta(device.region_variant);
+  const skuNote = device.sku_note?.trim() || null;
   const releaseFormatted = new Intl.DateTimeFormat("en-US", {
     month: "short",
     year: "numeric",
@@ -157,6 +160,11 @@ export function SpecCardExperience({
                   <span className="inline-flex items-center rounded-full border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-[#2563eb]">
                     {eyebrow ?? (device.category === "laptop" ? "Laptop" : "Smartphone")}
                   </span>
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${variantMeta.badgeClass}`}
+                  >
+                    {variantMeta.label}
+                  </span>
                   <span className="text-xs font-medium text-[#64748b] tabular-nums">
                     Released {releaseFormatted}
                   </span>
@@ -185,6 +193,19 @@ export function SpecCardExperience({
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-[15px]">
                 {device.tagline}
               </p>
+
+              {skuNote && (
+                <p
+                  role="note"
+                  className="mt-3 inline-flex max-w-2xl items-start gap-2 rounded-lg border border-slate-200/80 bg-[#f8fafc] px-3 py-1.5 text-xs leading-snug text-[#475569]"
+                >
+                  <Info
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#64748b]"
+                    aria-hidden="true"
+                  />
+                  <span>{skuNote}</span>
+                </p>
+              )}
 
               {/* Quick physical units bar */}
               <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-[#475569] tabular-nums">

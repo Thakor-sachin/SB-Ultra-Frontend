@@ -36,6 +36,8 @@ create table if not exists public.devices (
   release_date date not null default current_date,
   starting_price_usd integer not null default 0 check (starting_price_usd >= 0),
   starting_price_inr integer check (starting_price_inr is null or starting_price_inr >= 0),
+  region_variant text not null default 'India',
+  sku_note text,
   featured boolean not null default false,
   tagline text not null default '',
   image_url text,
@@ -55,6 +57,8 @@ create table if not exists public.devices (
 
 create index if not exists idx_devices_slug on public.devices (slug);
 alter table public.devices add column if not exists image_urls text[] not null default '{}';
+alter table public.devices add column if not exists region_variant text not null default 'India';
+alter table public.devices add column if not exists sku_note text;
 create index if not exists idx_devices_category on public.devices (category);
 create index if not exists idx_devices_brand on public.devices (brand);
 create index if not exists idx_devices_featured on public.devices (featured) where featured = true;

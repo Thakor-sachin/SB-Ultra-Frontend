@@ -94,3 +94,41 @@ export function formatDevicePrice(
   const { primary, secondary } = getDevicePriceParts(priceInr, priceUsd);
   return secondary ? `${primary} ${secondary}` : primary;
 }
+
+export interface RegionVariantMeta {
+  value: string;
+  label: string;
+  badgeClass: string;
+}
+
+export function getRegionVariantMeta(variant?: string | null): RegionVariantMeta {
+  const normalized = (variant ?? "India").trim() || "India";
+
+  if (normalized === "India") {
+    return {
+      value: "India",
+      label: "India Variant",
+      badgeClass: "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80",
+    };
+  }
+  if (normalized === "Global") {
+    return {
+      value: "Global",
+      label: "Global Variant",
+      badgeClass: "bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200/80",
+    };
+  }
+  if (normalized === "SKU Varies") {
+    return {
+      value: "SKU Varies",
+      label: "SKU Varies",
+      badgeClass: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200/80",
+    };
+  }
+
+  return {
+    value: normalized,
+    label: normalized,
+    badgeClass: "bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200",
+  };
+}

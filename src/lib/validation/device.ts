@@ -64,6 +64,11 @@ export const devicePayloadSchema = z.object({
     .union([z.coerce.number().int().min(0).max(5000000), z.literal(""), z.null()])
     .optional()
     .transform((v) => (v === "" || v === null || v === undefined ? undefined : v)),
+  region_variant: z.string().trim().min(1).max(60).default("India"),
+  sku_note: z
+    .union([z.string().trim().max(280), z.null()])
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
   featured: z.boolean().default(false),
   tagline: z.string().trim().min(4, "Tagline is required").max(220),
   imageUrl: safeUrlSchema

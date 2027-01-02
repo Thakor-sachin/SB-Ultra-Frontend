@@ -3,7 +3,11 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { formatDimensionsSummary, getDevicePriceParts } from "@/lib/device-utils";
+import {
+  formatDimensionsSummary,
+  getDevicePriceParts,
+  getRegionVariantMeta,
+} from "@/lib/device-utils";
 import { DeviceSilhouette } from "@/components/DeviceSilhouette";
 import { useCatalogSearch } from "@/components/CatalogSearchProvider";
 import type { Device } from "@/types/device";
@@ -113,6 +117,7 @@ export function CatalogExplorer({ devices }: CatalogExplorerProps) {
               device.startingPriceInr,
               device.startingPriceUsd
             );
+            const variantMeta = getRegionVariantMeta(device.region_variant);
 
             return (
               <Link
@@ -139,9 +144,16 @@ export function CatalogExplorer({ devices }: CatalogExplorerProps) {
                     </span>
                   </div>
 
-                  <h3 className="mt-1 font-display text-lg font-bold text-[#0f172a] transition-colors group-hover:text-[#2563eb]">
-                    {device.name}
-                  </h3>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <h3 className="font-display text-lg font-bold text-[#0f172a] transition-colors group-hover:text-[#2563eb]">
+                      {device.name}
+                    </h3>
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${variantMeta.badgeClass}`}
+                    >
+                      {variantMeta.label}
+                    </span>
+                  </div>
 
                   <p className="mt-1 text-xs text-[#64748b] tabular-nums">
                     {formatDimensionsSummary(device)}

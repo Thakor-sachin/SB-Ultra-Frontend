@@ -2,6 +2,8 @@ export type DeviceCategory = "smartphone" | "laptop";
 
 export type ReleaseStatus = "released" | "upcoming" | "rumored" | "discontinued";
 
+export type RegionVariant = "India" | "Global" | "SKU Varies" | (string & {});
+
 export type SpecCategoryId =
   | "display"
   | "chipset-ram"
@@ -44,6 +46,8 @@ export interface Device {
   releaseDate: string;
   startingPriceUsd: number;
   startingPriceInr?: number;
+  region_variant?: RegionVariant;
+  sku_note?: string | null;
   featured: boolean;
   tagline: string;
   /** Optional spec-card hero image (Supabase Storage URL or local /images path). */

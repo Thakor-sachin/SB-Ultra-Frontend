@@ -53,6 +53,8 @@ function payloadToRow(payload: ValidatedDevicePayload) {
     release_date: payload.releaseDate,
     starting_price_usd: payload.startingPriceUsd,
     starting_price_inr: payload.startingPriceInr ?? null,
+    region_variant: payload.region_variant?.trim() || "India",
+    sku_note: payload.sku_note?.trim() || null,
     featured: payload.featured,
     tagline: payload.tagline,
     image_url: primaryImageUrl,
