@@ -75,21 +75,21 @@ export function DeviceSilhouette({
       ? "aspect-[4/3] px-2 py-3 sm:px-2.5 sm:py-3.5"
       : "aspect-[4/3] p-3 sm:p-4"
     : isLaptop
-    ? "h-[280px] gap-3 px-3 py-4 sm:h-[320px] sm:px-4 sm:py-5 lg:h-full lg:min-h-[360px]"
-    : "h-[300px] gap-3 p-4 sm:h-[340px] sm:p-6 lg:h-full lg:min-h-[360px]";
+    ? "h-[280px] gap-3 px-3 py-4 sm:h-[320px] sm:px-4 sm:py-5 lg:h-[360px]"
+    : "h-[300px] gap-3 p-4 sm:h-[340px] sm:p-6 lg:h-[380px]";
 
   return (
     <div
-      className={`relative flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-[#e2e8f0] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] ${framePaddingClass}`}
+      className={`relative flex w-full min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl border border-[#e2e8f0] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] ${framePaddingClass}`}
     >
-      <div className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center">
+      <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center overflow-hidden">
         {primaryImage ? (
           <img
             src={primaryImage}
             alt={`${device.brand} ${device.name}`}
             loading={compact ? "lazy" : "eager"}
             decoding="async"
-            className={`h-full w-full max-h-full max-w-full object-contain ${hoverZoomClass}`}
+            className={`block h-full w-full max-h-full max-w-full object-contain ${hoverZoomClass}`}
           />
         ) : (
           <>

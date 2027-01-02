@@ -1159,13 +1159,13 @@ export function DeviceForm({
           </p>
           <div className="grid gap-5 sm:grid-cols-12 sm:items-center">
             <div className="sm:col-span-4">
-              <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#cbd5e1] bg-[#f8fafc] p-3">
+              <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#cbd5e1] bg-[#f8fafc] p-3">
                 {imageUrl ? (
                   <>
                     <img
                       src={imageUrl}
                       alt="Primary spec-card preview"
-                      className="h-full w-full object-contain"
+                      className="block h-full w-full max-h-full max-w-full object-contain"
                     />
                     <button
                       type="button"
@@ -1300,12 +1300,12 @@ export function DeviceForm({
                       <span className="inline-flex h-6 w-7 shrink-0 items-center justify-center rounded-md bg-white text-[11px] font-bold text-[#64748b] tabular-nums ring-1 ring-inset ring-[#e2e8f0]">
                         #{idx + 2}
                       </span>
-                      <div className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#e2e8f0] bg-white p-1.5">
+                      <div className="relative flex h-24 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#e2e8f0] bg-white p-1.5">
                         {hasPreview ? (
                           <img
                             src={trimmed}
                             alt={`Gallery image ${idx + 2}`}
-                            className="h-full w-full object-contain"
+                            className="block h-full w-full max-h-full max-w-full object-contain"
                           />
                         ) : (
                           <ImagePlus

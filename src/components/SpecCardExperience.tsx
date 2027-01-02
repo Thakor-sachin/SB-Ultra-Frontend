@@ -145,7 +145,7 @@ export function SpecCardExperience({
       >
         <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-12 lg:gap-8 lg:p-8">
           {/* Left: Studio visual */}
-          <div className="lg:col-span-4 flex flex-col">
+          <div className="lg:col-span-4 flex min-h-0 min-w-0 flex-col">
             <DeviceSilhouette device={device} />
           </div>
 

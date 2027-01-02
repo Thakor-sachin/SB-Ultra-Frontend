@@ -149,13 +149,13 @@ export function DeviceImageCarousel({
     }
   };
 
-  const framePaddingClass = isLaptop
-    ? "h-[280px] sm:h-[320px] lg:flex-1 lg:min-h-[300px]"
-    : "h-[300px] sm:h-[340px] lg:flex-1 lg:min-h-[300px]";
+  const frameHeightClass = isLaptop
+    ? "h-[280px] sm:h-[320px] lg:h-[360px]"
+    : "h-[300px] sm:h-[340px] lg:h-[380px]";
 
   const slidePaddingClass = isLaptop
-    ? "px-3 py-4 sm:px-4 sm:py-5"
-    : "p-4 sm:p-6";
+    ? "px-3 pt-4 pb-2 sm:px-4 sm:pt-5 sm:pb-2"
+    : "px-4 pt-4 pb-2 sm:px-6 sm:pt-6 sm:pb-2";
 
   return (
     <div
@@ -164,47 +164,49 @@ export function DeviceImageCarousel({
       aria-label={`${altBase} image gallery`}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="flex h-full w-full flex-col gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb]"
+      className="flex w-full min-h-0 min-w-0 flex-col gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb]"
     >
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         Image {activeIndex + 1} of {count}
       </div>
 
-      {/* Main studio frame with horizontal CSS Scroll Snap */}
+      {/* Main studio frame with explicit bounded height & overflow containment */}
       <div
-        className={`group/gallery relative flex w-full flex-col overflow-hidden rounded-xl border border-[#e2e8f0] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] ${framePaddingClass}`}
+        className={`group/gallery relative flex w-full min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-[#e2e8f0] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] ${frameHeightClass}`}
       >
-        <div
-          ref={trackRef}
-          onScroll={handleScroll}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={finishDrag}
-          onPointerCancel={finishDrag}
-          className={`flex min-h-0 w-full flex-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-            isDragging
-              ? "cursor-grabbing select-none"
-              : "cursor-grab snap-x snap-mandatory scroll-smooth"
-          }`}
-        >
-          {images.map((src, index) => (
-            <div
-              key={src}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`Slide ${index + 1} of ${count}`}
-              className={`flex h-full min-w-full shrink-0 snap-center items-center justify-center ${slidePaddingClass}`}
-            >
-              <img
-                src={src}
-                alt={`${altBase} — view ${index + 1}`}
-                loading={index === 0 ? "eager" : "lazy"}
-                decoding="async"
-                draggable={false}
-                className="h-full w-full max-h-full max-w-full select-none object-contain"
-              />
-            </div>
-          ))}
+        <div className="relative min-h-0 w-full flex-1 overflow-hidden">
+          <div
+            ref={trackRef}
+            onScroll={handleScroll}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={finishDrag}
+            onPointerCancel={finishDrag}
+            className={`flex h-full w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+              isDragging
+                ? "cursor-grabbing select-none"
+                : "cursor-grab snap-x snap-mandatory scroll-smooth"
+            }`}
+          >
+            {images.map((src, index) => (
+              <div
+                key={src}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`Slide ${index + 1} of ${count}`}
+                className={`relative flex h-full w-full min-w-full max-w-full shrink-0 snap-center items-center justify-center overflow-hidden ${slidePaddingClass}`}
+              >
+                <img
+                  src={src}
+                  alt={`${altBase} — view ${index + 1}`}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  draggable={false}
+                  className="block h-full w-full max-h-full max-w-full select-none object-contain"
+                />
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Subtle desktop Left/Right overlay buttons (reveal on hover/focus) */}
@@ -237,7 +239,7 @@ export function DeviceImageCarousel({
         </span>
 
         {/* Finish pill tucked inside the frame just like single-image mode */}
-        <div className="pointer-events-none flex justify-center pb-3">
+        <div className="pointer-events-none shrink-0 flex justify-center pb-3 pt-1">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#475569] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <span
               className="h-2.5 w-2.5 rounded-full border border-slate-300"
@@ -295,7 +297,7 @@ export function DeviceImageCarousel({
               aria-selected={isActive}
               aria-label={`Show image ${index + 1} of ${count}`}
               onClick={() => goToSlide(index)}
-              className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-[#f8fafc] p-1 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb] ${
+              className={`relative flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-[#f8fafc] p-1 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb] ${
                 isActive
                   ? "border-[#2563eb] bg-white ring-2 ring-[#2563eb]/20"
                   : "border-[#e2e8f0] opacity-75 hover:border-[#cbd5e1] hover:opacity-100"
@@ -306,7 +308,7 @@ export function DeviceImageCarousel({
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-contain"
+                className="block h-full w-full max-h-full max-w-full object-contain"
               />
             </button>
           );
