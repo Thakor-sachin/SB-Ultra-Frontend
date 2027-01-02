@@ -53,7 +53,17 @@ export function SiteHeader() {
   } = useCatalogSearch();
 
   useEffect(() => {
+    const handleGlobalShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }
+    };
+
+    window.addEventListener("keydown", handleGlobalShortcut);
     return () => {
+      window.removeEventListener("keydown", handleGlobalShortcut);
       if (autoScrollTimerRef.current) {
         clearTimeout(autoScrollTimerRef.current);
       }
@@ -201,7 +211,7 @@ export function SiteHeader() {
         <form
           role="search"
           onSubmit={handleSearchSubmit}
-          className="relative w-full max-w-[190px] sm:max-w-[230px] md:max-w-[200px] lg:max-w-[250px]"
+          className="relative w-full max-w-[190px] sm:max-w-[230px] md:w-64 md:max-w-none lg:w-80 shrink-0"
         >
           <label htmlFor="navbar-search" className="sr-only">
             Search devices by model, brand, chipset, display, or battery
@@ -220,9 +230,9 @@ export function SiteHeader() {
             placeholder="Search devices..."
             autoComplete="off"
             enterKeyHint="search"
-            className="w-full rounded-full border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-8 text-sm text-slate-900 placeholder:text-slate-500 transition-colors hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 [&::-webkit-search-cancel-button]:hidden"
+            className="w-full rounded-full border border-slate-300/90 bg-slate-50 py-2 pl-9 pr-14 text-sm text-slate-900 placeholder:text-slate-500 shadow-inner transition-all hover:border-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 [&::-webkit-search-cancel-button]:hidden"
           />
-          {query && (
+          {query ? (
             <button
               type="button"
               onClick={handleClearSearch}
@@ -231,6 +241,13 @@ export function SiteHeader() {
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
+          ) : (
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 font-sans text-[10px] font-medium text-slate-500 lg:inline-flex"
+            >
+              Ctrl K
+            </kbd>
           )}
         </form>
       </div>
