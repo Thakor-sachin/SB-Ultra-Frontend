@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Check, ChevronRight, Minus } from "lucide-react";
 import {
   formatDimensionsSummary,
-  formatUsdPrice,
   getAllDeviceSlugs,
   getDeviceBySlug,
+  getDevicePriceParts,
   getRelatedDevices,
 } from "@/lib/devices";
 import { getSiteUrl, SITE_CONFIG } from "@/lib/site";
@@ -207,29 +207,43 @@ export default async function DeviceDetailPage({ params }: DevicePageProps) {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {relatedDevices.map((item) => (
-              <Link
-                key={item.id}
-                href={`/device/${item.slug}`}
-                className="group rounded-2xl border border-[#e2e8f0] bg-white p-4 transition-colors hover:border-[#2563eb]/60"
-              >
-                <DeviceSilhouette device={item} compact />
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#2563eb]">
-                    {item.brand}
-                  </span>
-                  <span className="font-display text-sm font-bold text-[#0f172a] tabular-nums">
-                    {formatUsdPrice(item.startingPriceUsd)}
-                  </span>
-                </div>
-                <h3 className="mt-0.5 font-display text-base font-bold text-[#0f172a] group-hover:text-[#2563eb]">
-                  {item.name}
-                </h3>
-                <p className="mt-1 text-xs text-[#64748b] tabular-nums">
-                  {formatDimensionsSummary(item)}
-                </p>
-              </Link>
-            ))}
+            {relatedDevices.map((item) => {
+              const price = getDevicePriceParts(
+                item.startingPriceInr,
+                item.startingPriceUsd
+              );
+
+              return (
+                <Link
+                  key={item.id}
+                  href={`/device/${item.slug}`}
+                  className="group rounded-2xl border border-[#e2e8f0] bg-white p-4 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-blue-500/60 hover:shadow-lg hover:shadow-blue-500/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb]"
+                >
+                  <DeviceSilhouette device={item} compact />
+                  <div className="mt-3 flex items-start justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#2563eb]">
+                      {item.brand}
+                    </span>
+                    <span className="shrink-0 text-right tabular-nums">
+                      <span className="font-display text-sm font-bold text-[#0f172a]">
+                        {price.primary}
+                      </span>
+                      {price.secondary && (
+                        <span className="ml-1 text-[11px] font-medium text-[#64748b]">
+                          {price.secondary}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <h3 className="mt-0.5 font-display text-base font-bold text-[#0f172a] transition-colors group-hover:text-[#2563eb]">
+                    {item.name}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#64748b] tabular-nums">
+                    {formatDimensionsSummary(item)}
+                  </p>
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}

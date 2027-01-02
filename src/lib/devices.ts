@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import rawDevices from "../../data/devices.json";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
@@ -15,17 +17,25 @@ import type {
 
 import {
   SPEC_CATEGORY_ORDER,
+  formatDevicePrice,
   formatDimensionsSummary,
   formatInrPrice,
   formatUsdPrice,
+  getDevicePriceParts,
 } from "@/lib/device-utils";
 
 export {
   SPEC_CATEGORY_ORDER,
+  formatDevicePrice,
   formatDimensionsSummary,
   formatInrPrice,
   formatUsdPrice,
+  getDevicePriceParts,
 };
+
+/** Shared Next.js cache tag invalidated on every Admin create/update/delete. */
+export const DEVICES_CACHE_TAG = "devices";
+const DEVICES_REVALIDATE_SECONDS = 60;
 
 /** Database row shape returned from public.devices in Supabase. */
 export interface SupabaseDeviceRow {
@@ -126,6 +136,74 @@ function filterDevicesList(
   });
 }
 
+function pickRelatedDevices(
+  devices: Device[],
+  current: Device,
+  limit = 3
+): Device[] {
+  const sameCategory = devices.filter(
+    (item) => item.slug !== current.slug && item.category === current.category
+  );
+  const others = devices.filter(
+    (item) => item.slug !== current.slug && item.category !== current.category
+  );
+  return [...sameCategory, ...others].slice(0, limit);
+}
+
+async function fetchAllDevicesFromSupabaseStrict(): Promise<Device[]> {
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    throw new Error("Supabase is not configured");
+  }
+
+  const { data, error } = await supabase
+    .from("devices")
+    .select("*")
+    .order("featured", { ascending: false })
+    .order("release_date", { ascending: false });
+
+  if (error || !data) {
+    throw new Error(error?.message ?? "Supabase returned no device rows");
+  }
+
+  return (data as SupabaseDeviceRow[]).map(mapSupabaseRowToDevice);
+}
+
+/**
+ * Shared cross-request cache for public catalog reads.
+ * Errors throw out so temporary outages/offline builds never poison the cache
+ * with the JSON fallback.
+ */
+const getCachedSupabaseDevices = unstable_cache(
+  fetchAllDevicesFromSupabaseStrict,
+  ["sb-ultra-public-devices"],
+  {
+    tags: [DEVICES_CACHE_TAG],
+    revalidate: DEVICES_REVALIDATE_SECONDS,
+  }
+);
+
+/**
+ * Deduplicates public device reads within a single React render pass
+ * (e.g. generateMetadata + DeviceDetailPage + getRelatedDevices).
+ */
+const loadPublicDevices = cache(async (): Promise<Device[]> => {
+  if (!isSupabaseConfigured()) {
+    return localDevices;
+  }
+
+  try {
+    return await getCachedSupabaseDevices();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(
+      "[SB Ultra] Supabase fetch failed; falling back to local JSON:",
+      message
+    );
+    return localDevices;
+  }
+});
+
 const jsonDeviceRepository: DeviceRepository = {
   async getAllDevices(filters?: DeviceFilterOptions): Promise<Device[]> {
     return filterDevicesList(localDevices, filters);
@@ -148,71 +226,23 @@ const jsonDeviceRepository: DeviceRepository = {
   },
 
   async getRelatedDevices(device: Device, limit = 3): Promise<Device[]> {
-    const sameCategory = localDevices.filter(
-      (item) => item.slug !== device.slug && item.category === device.category
-    );
-    const others = localDevices.filter(
-      (item) => item.slug !== device.slug && item.category !== device.category
-    );
-    return [...sameCategory, ...others].slice(0, limit);
+    return pickRelatedDevices(localDevices, device, limit);
   },
 };
 
 const supabaseDeviceRepository: DeviceRepository = {
   async getAllDevices(filters?: DeviceFilterOptions): Promise<Device[]> {
-    const supabase = createSupabasePublicClient();
-    if (!supabase) return jsonDeviceRepository.getAllDevices(filters);
-
-    let query = supabase
-      .from("devices")
-      .select("*")
-      .order("featured", { ascending: false })
-      .order("release_date", { ascending: false });
-
-    if (filters?.featuredOnly) {
-      query = query.eq("featured", true);
-    }
-    if (filters?.category && filters.category !== "all") {
-      query = query.eq("category", filters.category);
-    }
-
-    const { data, error } = await query;
-    if (error || !data) {
-      console.warn(
-        "[SB Ultra] Supabase fetch failed; falling back to local JSON:",
-        error?.message
-      );
-      return jsonDeviceRepository.getAllDevices(filters);
-    }
-
-    const mapped = (data as SupabaseDeviceRow[]).map(mapSupabaseRowToDevice);
-    return filters?.query
-      ? filterDevicesList(mapped, { query: filters.query })
-      : mapped;
+    const devices = await loadPublicDevices();
+    return filterDevicesList(devices, filters);
   },
 
   async getDeviceBySlug(slug: string): Promise<Device | null> {
-    const supabase = createSupabasePublicClient();
-    if (!supabase) return jsonDeviceRepository.getDeviceBySlug(slug);
-
-    const { data, error } = await supabase
-      .from("devices")
-      .select("*")
-      .eq("slug", slug)
-      .maybeSingle();
-
-    if (error) {
-      console.warn(
-        "[SB Ultra] Supabase getDeviceBySlug failed; falling back to JSON:",
-        error.message
-      );
-      return jsonDeviceRepository.getDeviceBySlug(slug);
-    }
-
-    return data ? mapSupabaseRowToDevice(data as SupabaseDeviceRow) : null;
+    const devices = await loadPublicDevices();
+    return devices.find((device) => device.slug === slug) ?? null;
   },
 
   async getDeviceById(id: string): Promise<Device | null> {
+    // Admin edit lookups must always read the latest database row.
     const supabase = createSupabasePublicClient();
     if (!supabase) return jsonDeviceRepository.getDeviceById(id);
 
@@ -230,49 +260,18 @@ const supabaseDeviceRepository: DeviceRepository = {
   },
 
   async getFeaturedDevice(): Promise<Device | null> {
-    const supabase = createSupabasePublicClient();
-    if (!supabase) return jsonDeviceRepository.getFeaturedDevice();
-
-    const { data, error } = await supabase
-      .from("devices")
-      .select("*")
-      .order("featured", { ascending: false })
-      .order("release_date", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (error) {
-      return jsonDeviceRepository.getFeaturedDevice();
-    }
-
-    if (!data) {
-      return jsonDeviceRepository.getFeaturedDevice();
-    }
-
-    return mapSupabaseRowToDevice(data as SupabaseDeviceRow);
+    const devices = await loadPublicDevices();
+    return devices.find((device) => device.featured) ?? devices[0] ?? null;
   },
 
   async getAllSlugs(): Promise<string[]> {
-    const supabase = createSupabasePublicClient();
-    if (!supabase) return jsonDeviceRepository.getAllSlugs();
-
-    const { data, error } = await supabase.from("devices").select("slug");
-    if (error || !data) {
-      return jsonDeviceRepository.getAllSlugs();
-    }
-
-    return (data as { slug: string }[]).map((row) => row.slug);
+    const devices = await loadPublicDevices();
+    return devices.map((device) => device.slug);
   },
 
   async getRelatedDevices(device: Device, limit = 3): Promise<Device[]> {
-    const all = await this.getAllDevices();
-    const sameCategory = all.filter(
-      (item) => item.slug !== device.slug && item.category === device.category
-    );
-    const others = all.filter(
-      (item) => item.slug !== device.slug && item.category !== device.category
-    );
-    return [...sameCategory, ...others].slice(0, limit);
+    const devices = await loadPublicDevices();
+    return pickRelatedDevices(devices, device, limit);
   },
 };
 
@@ -288,6 +287,27 @@ export async function getAllDevices(
   filters?: DeviceFilterOptions
 ): Promise<Device[]> {
   return getRepository().getAllDevices(filters);
+}
+
+/** Bypasses the public cache for owner-only admin dashboard reads. */
+export async function getAllDevicesUncached(
+  filters?: DeviceFilterOptions
+): Promise<Device[]> {
+  if (!isSupabaseConfigured()) {
+    return jsonDeviceRepository.getAllDevices(filters);
+  }
+
+  try {
+    const devices = await fetchAllDevicesFromSupabaseStrict();
+    return filterDevicesList(devices, filters);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(
+      "[SB Ultra] Uncached Supabase fetch failed; falling back to local JSON:",
+      message
+    );
+    return jsonDeviceRepository.getAllDevices(filters);
+  }
 }
 
 export async function getDeviceBySlug(slug: string): Promise<Device | null> {

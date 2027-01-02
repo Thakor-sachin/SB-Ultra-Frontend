@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { CatalogSearchProvider } from "@/components/CatalogSearchProvider";
 import { getSiteUrl, SITE_CONFIG } from "@/lib/site";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -70,12 +71,14 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <SiteHeader />
-        <main id="main-content" className="flex-1 pb-24 md:pb-12">
-          {children}
-        </main>
-        <SiteFooter />
-        <MobileBottomNav />
+        <CatalogSearchProvider>
+          <SiteHeader />
+          <main id="main-content" className="flex-1 pb-24 md:pb-12">
+            {children}
+          </main>
+          <SiteFooter />
+          <MobileBottomNav />
+        </CatalogSearchProvider>
       </body>
     </html>
   );

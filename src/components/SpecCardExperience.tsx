@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDownRight, ArrowRight, Ruler, Scale } from "lucide-react";
-import { SPEC_CATEGORY_ORDER, formatInrPrice, formatUsdPrice } from "@/lib/device-utils";
+import { SPEC_CATEGORY_ORDER, getDevicePriceParts } from "@/lib/device-utils";
 import { SPEC_CATEGORY_META } from "@/lib/spec-categories";
 import { DeviceSilhouette } from "@/components/DeviceSilhouette";
 import { SpecCategoryIcon } from "@/components/SpecCategoryIcon";
@@ -15,6 +15,8 @@ interface SpecCardExperienceProps {
   showDetailLink?: boolean;
   /** Optional eyebrow label above the title. */
   eyebrow?: string;
+  /** Use "h2" when embedded beneath another page H1 (e.g. home page featured spotlight). */
+  headingLevel?: "h1" | "h2";
 }
 
 /**
@@ -56,7 +58,9 @@ export function SpecCardExperience({
   device,
   showDetailLink = false,
   eyebrow,
+  headingLevel = "h1",
 }: SpecCardExperienceProps) {
+  const TitleTag = headingLevel;
   const [highlightedId, setHighlightedId] = useState<SpecCategoryId | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const scrollOpIdRef = useRef(0);
@@ -114,7 +118,10 @@ export function SpecCardExperience({
     [device.name]
   );
 
-  const inrPrice = formatInrPrice(device.startingPriceInr);
+  const price = getDevicePriceParts(
+    device.startingPriceInr,
+    device.startingPriceUsd
+  );
   const releaseFormatted = new Intl.DateTimeFormat("en-US", {
     month: "short",
     year: "numeric",
@@ -153,23 +160,23 @@ export function SpecCardExperience({
 
                 <div className="text-right tabular-nums">
                   <span className="font-display text-lg font-bold text-[#0f172a]">
-                    {formatUsdPrice(device.startingPriceUsd)}
+                    {price.primary}
                   </span>
-                  {inrPrice && (
+                  {price.secondary && (
                     <span className="ml-2 text-xs font-medium text-[#64748b]">
-                      ({inrPrice})
+                      {price.secondary}
                     </span>
                   )}
                 </div>
               </div>
 
-              <h1
+              <TitleTag
                 id="hero-device-title"
                 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#0f172a] sm:text-4xl"
               >
                 <span className="text-[#475569] font-semibold">{device.brand}</span>{" "}
                 {device.name}
-              </h1>
+              </TitleTag>
 
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-[15px]">
                 {device.tagline}

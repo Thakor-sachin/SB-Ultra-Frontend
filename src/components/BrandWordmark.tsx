@@ -5,6 +5,7 @@ interface BrandWordmarkProps {
   href?: string;
   size?: "sm" | "md" | "lg";
   className?: string;
+  onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 /**
@@ -17,6 +18,7 @@ export function BrandWordmark({
   href = "/",
   size = "md",
   className = "",
+  onClick,
 }: BrandWordmarkProps) {
   const sizeClasses = {
     sm: "text-base tracking-[-0.03em]",
@@ -40,6 +42,7 @@ export function BrandWordmark({
   return (
     <Link
       href={href}
+      onClick={onClick}
       aria-label="SB Ultra home"
       className="inline-flex items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563eb]"
     >

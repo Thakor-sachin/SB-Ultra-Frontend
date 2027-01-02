@@ -3,6 +3,7 @@ import type { Device } from "@/types/device";
 interface DeviceSilhouetteProps {
   device: Device;
   compact?: boolean;
+  zoomOnHover?: boolean;
 }
 
 function hasValidImageUrl(url?: string): url is string {
@@ -22,9 +23,13 @@ function hasValidImageUrl(url?: string): url is string {
 export function DeviceSilhouette({
   device,
   compact = false,
+  zoomOnHover = compact,
 }: DeviceSilhouetteProps) {
   const isLaptop = device.category === "laptop";
   const showImage = hasValidImageUrl(device.imageUrl);
+  const hoverZoomClass = zoomOnHover
+    ? "transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+    : "";
 
   return (
     <div
@@ -41,7 +46,7 @@ export function DeviceSilhouette({
             alt={`${device.brand} ${device.name}`}
             loading={compact ? "lazy" : "eager"}
             decoding="async"
-            className="h-full w-full max-h-full max-w-full object-contain"
+            className={`h-full w-full max-h-full max-w-full object-contain ${hoverZoomClass}`}
           />
         ) : (
           <>
@@ -54,7 +59,7 @@ export function DeviceSilhouette({
             {isLaptop ? (
               <svg
                 viewBox="0 0 280 180"
-                className={`relative z-10 max-h-full w-full object-contain ${
+                className={`relative z-10 max-h-full w-full object-contain ${hoverZoomClass} ${
                   compact ? "max-w-[200px]" : "max-w-[270px]"
                 }`}
                 role="img"
@@ -121,7 +126,7 @@ export function DeviceSilhouette({
             ) : (
               <svg
                 viewBox="0 0 180 240"
-                className="relative z-10 h-full max-h-full w-auto max-w-full"
+                className={`relative z-10 h-full max-h-full w-auto max-w-full ${hoverZoomClass}`}
                 role="img"
                 aria-label={`${device.brand} ${device.name} studio silhouette`}
               >

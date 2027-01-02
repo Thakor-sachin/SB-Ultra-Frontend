@@ -1,25 +1,45 @@
 import { Suspense } from "react";
-import { getAllDevices, getFeaturedDevice } from "@/lib/devices";
+import { getAllDevices } from "@/lib/devices";
+import { HomeHero } from "@/components/HomeHero";
 import { SpecCardExperience } from "@/components/SpecCardExperience";
 import { CatalogExplorer } from "@/components/CatalogExplorer";
 
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [featuredDevice, allDevices] = await Promise.all([
-    getFeaturedDevice(),
-    getAllDevices(),
-  ]);
+  const allDevices = await getAllDevices();
+  const featuredDevice =
+    allDevices.find((device) => device.featured) ?? allDevices[0] ?? null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-14 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      {/* Studio-grade featured spec-card hero + interactive 2-col spec grid */}
+    <div className="mx-auto max-w-6xl space-y-10 px-4 py-6 sm:space-y-12 sm:px-6 sm:py-8 lg:px-8">
+      {/* Compact welcome hero introducing SB Ultra with quick category CTAs */}
+      <HomeHero deviceCount={allDevices.length} />
+
+      {/* Live Hardware Catalog directly below the hero */}
+      <Suspense
+        fallback={
+          <div className="rounded-2xl border border-[#e2e8f0] bg-white p-8 text-sm text-[#64748b]">
+            Loading hardware catalog...
+          </div>
+        }
+      >
+        <CatalogExplorer devices={allDevices} />
+      </Suspense>
+
+      {/* Featured Spec Sheet spotlight below the catalog */}
       {featuredDevice && (
-        <SpecCardExperience
-          device={featuredDevice}
-          eyebrow="Featured Spec Sheet"
-          showDetailLink
-        />
+        <div
+          id="featured"
+          className="scroll-mt-24 border-t border-[#e2e8f0] pt-10 sm:pt-12"
+        >
+          <SpecCardExperience
+            device={featuredDevice}
+            eyebrow="Featured Spec Sheet"
+            headingLevel="h2"
+            showDetailLink
+          />
+        </div>
       )}
 
       {/* Brief editorial overview strip (prevents thin content & sets tone) */}
@@ -64,17 +84,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* Live Search & Category Catalog */}
-      <Suspense
-        fallback={
-          <div className="rounded-2xl border border-[#e2e8f0] bg-white p-8 text-sm text-[#64748b]">
-            Loading hardware catalog...
-          </div>
-        }
-      >
-        <CatalogExplorer devices={allDevices} />
-      </Suspense>
     </div>
   );
 }

@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminSession, isAdminEmail } from "@/lib/auth";
+import { DEVICES_CACHE_TAG } from "@/lib/devices";
 import { DEVICE_IMAGES_BUCKET, isSupabaseConfigured } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -72,6 +73,7 @@ async function assertAdminMutationAccess() {
 }
 
 function revalidateDeviceRoutes(slug?: string, previousSlug?: string) {
+  revalidateTag(DEVICES_CACHE_TAG);
   revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/sitemap.xml");
