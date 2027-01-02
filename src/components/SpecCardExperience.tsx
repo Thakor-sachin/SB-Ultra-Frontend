@@ -277,7 +277,7 @@ export function SpecCardExperience({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:gap-6">
           {SPEC_CATEGORY_ORDER.map((categoryId) => {
             const section = device.sections[categoryId];
             const meta = getSpecCategoryMeta(categoryId, device.category);
