@@ -30,10 +30,10 @@ function scrollToTop() {
 }
 
 function navLinkClasses(isActive: boolean): string {
-  return `relative whitespace-nowrap py-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563eb] ${
+  return `relative whitespace-nowrap py-1 pb-0.5 text-sm transition-colors border-b-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 ${
     isActive
-      ? "text-[#2563eb] font-semibold"
-      : "text-[#475569] hover:text-[#0f172a]"
+      ? "border-blue-600 font-semibold text-blue-600"
+      : "border-transparent font-medium text-slate-700 hover:text-blue-600"
   }`;
 }
 
@@ -155,7 +155,7 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#e2e8f0] bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-6 lg:gap-8">
           <BrandWordmark size="md" onClick={handleHomeClick} className="shrink-0" />
@@ -207,7 +207,7 @@ export function SiteHeader() {
             Search devices by model, brand, chipset, display, or battery
           </label>
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748b]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
             aria-hidden="true"
           />
           <input
@@ -220,7 +220,7 @@ export function SiteHeader() {
             placeholder="Search devices..."
             autoComplete="off"
             enterKeyHint="search"
-            className="w-full rounded-full border border-[#e2e8f0] bg-[#f8fafc] py-1.5 pl-9 pr-8 text-sm text-[#0f172a] placeholder:text-[#94a3b8] transition-colors hover:border-[#cbd5e1] focus:border-[#2563eb] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 [&::-webkit-search-cancel-button]:hidden"
+            className="w-full rounded-full border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-8 text-sm text-slate-900 placeholder:text-slate-500 transition-colors hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button

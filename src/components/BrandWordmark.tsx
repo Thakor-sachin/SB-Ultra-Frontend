@@ -21,17 +21,17 @@ export function BrandWordmark({
   onClick,
 }: BrandWordmarkProps) {
   const sizeClasses = {
-    sm: "text-base tracking-[-0.03em]",
-    md: "text-xl tracking-[-0.035em]",
-    lg: "text-2xl tracking-[-0.04em]",
+    sm: "text-base tracking-tight",
+    md: "text-lg tracking-tight",
+    lg: "text-2xl tracking-tight",
   }[size];
 
   const content = (
     <span
       className={`font-display inline-flex items-baseline font-extrabold uppercase leading-none select-none ${sizeClasses} ${className}`}
     >
-      <span className="text-[#0f172a]">{SITE_CONFIG.wordmarkPrimary}</span>
-      <span className="ml-1 text-[#2563eb]">{SITE_CONFIG.wordmarkAccent}</span>
+      <span className="text-slate-900">{SITE_CONFIG.wordmarkPrimary}</span>
+      <span className="ml-1 text-blue-600">{SITE_CONFIG.wordmarkAccent}</span>
     </span>
   );
 

@@ -55,57 +55,75 @@ export function MobileBottomNav() {
     router.push("/#catalog");
   };
 
+  const isHomeActive = isHomeRoute && category === "all";
+  const isPhonesActive = isHomeRoute && category === "smartphone";
+  const isLaptopsActive = isHomeRoute && category === "laptop";
+
+  const tabClass = (isActive: boolean) =>
+    `flex h-full flex-col items-center justify-center gap-1 border-t-2 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 ${
+      isActive
+        ? "border-blue-600 bg-blue-50/70 font-semibold text-blue-600"
+        : "border-transparent font-medium text-slate-600 hover:text-slate-900"
+    }`;
+
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e2e8f0] bg-white/95 backdrop-blur-md md:hidden pb-[env(safe-area-inset-bottom)]"
+      className="fixed bottom-0 inset-x-0 z-50 border-t border-slate-200/90 bg-white/95 backdrop-blur-md shadow-[0_-2px_10px_rgba(15,23,42,0.06)] md:hidden pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid h-16 grid-cols-4">
         <Link
           href="/"
           onClick={handleHomeTap}
-          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-            isHomeRoute && category === "all"
-              ? "text-[#2563eb]"
-              : "text-[#64748b] hover:text-[#0f172a]"
-          }`}
+          aria-current={isHomeActive ? "page" : undefined}
+          className={tabClass(isHomeActive)}
         >
-          <Home className="h-5 w-5" aria-hidden="true" />
+          <Home
+            className="h-5 w-5"
+            strokeWidth={isHomeActive ? 2.25 : 1.85}
+            aria-hidden="true"
+          />
           <span>Home</span>
         </Link>
 
         <Link
           href="/?category=smartphone#catalog"
           onClick={(e) => handleCategoryTap(e, "smartphone")}
-          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-            isHomeRoute && category === "smartphone"
-              ? "text-[#2563eb]"
-              : "text-[#64748b] hover:text-[#0f172a]"
-          }`}
+          aria-current={isPhonesActive ? "true" : undefined}
+          className={tabClass(isPhonesActive)}
         >
-          <Smartphone className="h-5 w-5" aria-hidden="true" />
+          <Smartphone
+            className="h-5 w-5"
+            strokeWidth={isPhonesActive ? 2.25 : 1.85}
+            aria-hidden="true"
+          />
           <span>Phones</span>
         </Link>
 
         <Link
           href="/?category=laptop#catalog"
           onClick={(e) => handleCategoryTap(e, "laptop")}
-          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-            isHomeRoute && category === "laptop"
-              ? "text-[#2563eb]"
-              : "text-[#64748b] hover:text-[#0f172a]"
-          }`}
+          aria-current={isLaptopsActive ? "true" : undefined}
+          className={tabClass(isLaptopsActive)}
         >
-          <Laptop className="h-5 w-5" aria-hidden="true" />
+          <Laptop
+            className="h-5 w-5"
+            strokeWidth={isLaptopsActive ? 2.25 : 1.85}
+            aria-hidden="true"
+          />
           <span>Laptops</span>
         </Link>
 
         <button
           type="button"
           onClick={handleSearchTap}
-          className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#64748b] transition-colors hover:text-[#0f172a]"
+          className={tabClass(false)}
         >
-          <Search className="h-5 w-5" aria-hidden="true" />
+          <Search
+            className="h-5 w-5"
+            strokeWidth={1.85}
+            aria-hidden="true"
+          />
           <span>Search</span>
         </button>
       </div>
